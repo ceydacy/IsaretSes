@@ -58,6 +58,13 @@ işlem belleğinde tutulur; kayıt, ağ üzerinden aktarım ve kimlik tespiti yo
 Kamera testi izni olmayan kişilerin görüntüleriyle yapılmamalıdır.
 Takip durumları model güven skoru değildir.
 
+## Test kaydı — 23.12.2026
+
+- Geliştirme ortamında 11 sentetik özellik/pencere ve 4 AUTSL envanter testi başarılı oldu (15/15).
+- Ceyda Çay yerel bilgisayarında kameranın açıldığını, el/parmak, yüz ve vücut noktalarının algılandığını, iki elin takip edildiğini ve 30/30 pencerenin hazır olduğunu bildirdi. Bu, ekip tarafından bildirilen işlevsel kontroldür; bağımsız kamera testi veya ölçüm raporu değildir.
+- Takip kaybı, kapanış, farklı aydınlatma ve katılımcılar için kapsamlı kabul testleri bu kayıtta doğrulanmadı. Donanım, FPS ve gecikme ölçümü kaydedilmedi.
+- Eğitim verisi erişimi, doğruluk, Macro F1 ve uçtan uca gecikme bekliyor.
+
 ## Test planı
 
 - Otomatik: sentetik nokta grupları, boyut, alan sırası, NaN kontrolü,
