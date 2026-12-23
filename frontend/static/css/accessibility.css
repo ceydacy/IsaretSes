@@ -1,0 +1,43 @@
+/* WCAG 2.2 AA Odaklı Erişilebilirlik Kuralları */
+
+.skip-link:focus {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2000;
+    padding: 0.6rem 1rem;
+    background-color: var(--is-navy);
+    color: #FFFFFF;
+    border: 2px solid #5EEAD4;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid var(--is-teal);
+    outline-offset: 2px;
+}
+
+.is-navbar a:focus-visible,
+.is-navbar button:focus-visible,
+.is-footer a:focus-visible {
+    outline-color: #5EEAD4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

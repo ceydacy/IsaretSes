@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Kayıt Ol{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="is-card p-4 p-md-5">
+                    <h1 class="h3 fw-bold mb-2" style="color: var(--is-navy);">Kayıt Ol</h1>
+                    <p class="text-secondary small mb-4">
+                        İşaretSes hesabınızı oluşturun. Parolalar tarayıcı depolama alanlarında saklanmaz.
+                    </p>
+
+                    <div id="registerFeedback" class="alert d-none" role="alert" aria-live="assertive"></div>
+
+                    <form id="registerForm" novalidate>
+                        <div class="mb-3">
+                            <label for="registerName" class="form-label fw-semibold">Ad Soyad</label>
+                            <input type="text" id="registerName" name="full_name" class="form-control" required
+                                minlength="2" autocomplete="name" placeholder="Örn: Sefa İçbudak">
+                            <div class="invalid-feedback">Lütfen adınızı ve soyadınızı girin.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="registerEmail" class="form-label fw-semibold">E-posta</label>
+                            <input type="email" id="registerEmail" name="email" class="form-control" required
+                                autocomplete="email" placeholder="ornek@bartin.edu.tr">
+                            <div class="invalid-feedback">Lütfen geçerli bir e-posta adresi girin.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="registerPassword" class="form-label fw-semibold">Parola</label>
+                            <div class="input-group">
+                                <input type="password" id="registerPassword" name="password" class="form-control"
+                                    required minlength="8" autocomplete="new-password">
+                                <button class="btn btn-outline-secondary" type="button" id="toggleRegisterPassword"
+                                    aria-label="Parolayı göster veya gizle">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                                <div class="invalid-feedback">Parola en az 8 karakter olmalıdır.</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="registerPasswordConfirm" class="form-label fw-semibold">Parola Tekrar</label>
+                            <input type="password" id="registerPasswordConfirm" name="password_confirm"
+                                class="form-control" required autocomplete="new-password">
+                            <div class="invalid-feedback">Parolalar birbiriyle eşleşmelidir.</div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="registerPrivacyAccept" required>
+                            <label class="form-check-label small" for="registerPrivacyAccept">
+                                <a href="recognition.html#privacy" class="text-decoration-none"
+                                    style="color: var(--is-teal);">Gizlilik bilgilendirmesini</a> okudum ve kabul
+                                ediyorum.
+                            </label>
+                            <div class="invalid-feedback">Devam etmek için gizlilik bilgilendirmesini kabul etmelisiniz.
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-accent btn-lg">Hesap Oluştur</button>
+                        </div>
+
+                        <p class="text-center small text-secondary mb-0">
+                            Zaten hesabınız var mı? <a href="login.html" class="fw-semibold"
+                                style="color: var(--is-teal);">Giriş Yap</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/api.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/validation.js') }}" defer></script>
+{% endblock %}

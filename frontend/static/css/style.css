@@ -1,0 +1,84 @@
+:root {
+    --is-navy: #12384D;
+    --is-teal: #0D9488;
+    --is-teal-hover: #0F766E;
+    --is-bg: #F1F5F9;
+    --is-surface: #FFFFFF;
+    --is-text: #1E293B;
+    --is-muted: #64748B;
+    --is-border: #CBD5E1;
+    --is-success: #16A34A;
+    --is-warning: #F59E0B;
+    --is-danger: #DC2626;
+    --is-radius: 12px;
+    --is-shadow: 0 6px 20px rgba(18, 56, 77, 0.08);
+}
+
+body {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--is-bg);
+    color: var(--is-text);
+    line-height: 1.6;
+}
+
+/* Navigasyon */
+.is-navbar {
+    background-color: var(--is-navy);
+    box-shadow: 0 2px 12px rgba(18, 56, 77, 0.18);
+}
+
+.is-logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: var(--is-teal);
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.btn-accent {
+    background-color: var(--is-teal);
+    border-color: var(--is-teal);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+    background-color: var(--is-teal-hover);
+    border-color: var(--is-teal-hover);
+    color: #FFFFFF;
+}
+
+/* Kartlar ve Yüzeyler */
+.is-card {
+    background-color: var(--is-surface);
+    border: 1px solid rgba(18, 56, 77, 0.08);
+    border-radius: var(--is-radius);
+    box-shadow: var(--is-shadow);
+}
+
+/* Footer */
+.is-footer {
+    background-color: var(--is-navy);
+    color: #FFFFFF;
+}
+
+.text-muted-light {
+    color: #CBD5E1;
+}
+
+.footer-link {
+    color: #E2E8F0;
+    text-decoration: none;
+}
+
+.footer-link:hover,
+.footer-link:focus {
+    color: #5EEAD4;
+    text-decoration: underline;
+}
