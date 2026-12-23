@@ -21,7 +21,8 @@ Geliştirici: Ceyda Çay
 ## Geliştirme durumu
 
 - Faz 0: Yerel Python ortamı ve GitHub kurulumu hazır; [Colab ortam kontrolü](notebooks/00_Environment_Setup.ipynb) eklendi.
-- Faz 1: [Veri seti kararı ve koşullar](docs/phase1_dataset.md), [veri envanteri notebook'u](notebooks/01_Dataset_Inventory.ipynb) ve [envanter betiği](scripts/prepare_autsl.py) hazır. Gerçek veri erişimi ve 15 sınıfın doğrulanması bekleniyor.
-- Faz 2–7: Ön işleme, eğitim, değerlendirme, canlı tanıma, entegrasyon ve final testleri henüz yapılmadı.
+- Faz 1: [Veri seti kararı ve koşullar](docs/phase1_dataset.md) güncellendi: TurkSign446 erişimi için araştırmacıya başvuru yapıldı (ekip beyanı); izin bekleniyor. [AUTSL envanteri](notebooks/01_Dataset_Inventory.ipynb) ve [betiği](scripts/prepare_autsl.py) alternatif için korunuyor. Gerçek veri ve 15 sınıf henüz doğrulanmadı.
+- Faz 1 kamera prototipi: [MediaPipe özellik çıkarıcı](scripts/holistic_features.py), [yerel kamera demosu](scripts/camera_demo.py), [testler](scripts/test_holistic_features.py) ve [çalıştırma kılavuzu](docs/phase1_camera.md) hazır. Sentetik birim testleri mevcut; gerçek kamera testi ekip bilgisayarında yapılacak.
+- Faz 2–7: Gerçek verinin ön işlenmesi, model eğitimi, değerlendirme, canlı kelime tanıma, entegrasyon ve final testleri henüz yapılmadı.
 
 Windows requirements.txt dosyasını Colab'a doğrudan kurmayın. Ham görüntüleri, kişisel verileri ve kullanım izni belirsiz model dosyalarını herkese açık depoya eklemeyin.
