@@ -221,3 +221,41 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Python sanal ortamı
+.venv/
+venv/
+
+# Python önbellek dosyaları
+__pycache__/
+*.pyc
+*.pyo
+
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Veri setleri
+data/raw/
+data/processed/
+*.npy
+*.npz
+
+# Eğitilmiş modeller
+*.keras
+*.h5
+*.tflite
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# VS Code
+.vscode/
+
+# Sistem dosyaları
+.DS_Store
+Thumbs.db
+
+# Log dosyaları
+*.log
