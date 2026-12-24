@@ -7,7 +7,7 @@ from sqlalchemy import inspect, text
 
 from backend import create_app
 from backend.config import BASE_DIR
-from backend.extensions import db
+from backend.extensions import db, limiter
 from backend.models import Lesson, User
 
 
@@ -56,10 +56,28 @@ def session(app):
     """Her testten sonra bütün tabloları boşaltır."""
     with app.app_context():
         yield db.session
-        db.session.rollback()
-        for table in reversed(db.metadata.sorted_tables):
-            db.session.execute(table.delete())
-        db.session.commit()
+        _empty_tables()
+
+
+def _empty_tables():
+    db.session.rollback()
+    for table in reversed(db.metadata.sorted_tables):
+        db.session.execute(table.delete())
+    db.session.commit()
+
+
+@pytest.fixture
+def clean_app(app):
+    """Birden çok istek atan testler için.
+
+    session fixture'ından farklı olarak app context açık kalmaz. Açık kalsaydı
+    Flask-Login'in önbelleği istekler arasında taşınır, testler yanıltıcı olurdu.
+    """
+    limiter.reset()
+    yield app
+    limiter.reset()
+    with app.app_context():
+        _empty_tables()
 
 
 @pytest.fixture
