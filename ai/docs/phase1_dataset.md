@@ -1,6 +1,6 @@
 # Faz 1 — Veri seti kararı ve erişim planı
 
-**Durum:** Araştırma ve lisans incelemesi tamamlandı; ekip beyanına göre TurkSign446 erişim talebi araştırmacıya e-posta ile gönderildi. İzin, gerçek veri, sınıf seçimi ve envanter bekleniyor. (23.12.2026)
+**Durum (24.12.2026):** Ekip, TurkSign446 araştırmacısının devam eden çalışma nedeniyle şu anda veri paylaşamadığını bildirdi. AUTSL Mini, Kaggle'daki bir alternatif aday olarak incelendi; erişim ve kaynak kullanım koşulları henüz netleşmedi. Gerçek veri indirilmedi; sınıf seçimi, envanter ve eğitim bekliyor.
 
 ## Karşılaştırma
 
@@ -11,9 +11,15 @@
 | TurkSign446 | 446 | 10 | 44.600 | MediaPipe Holistic 1662 özellik/kare. Zenodo kaydında CC BY 4.0; dosyalar erişime kapalı. Öncelikli aday; izin bekleniyor. |
 | BosphorusSign22k | 744 | 6 | 22.542 | Araştırma için yazarlara EULA sunulması gerekiyor; alternatif. |
 
-## Seçim gerekçesi
+| AUTSL Mini (Kaggle) | Kartta 20; kesin sayı doğrulanmadı | Klasörlerde 31/6/6; CSV'de kişi kimliği var, ayrımlar doğrulanmadı | 3.322 dosya (örnek sayısı değil) | 3,46 GB; hazır Parquet + CSV; Apache 2.0 etiketi var ancak kaynak izinleri doğrulanmadı. |
 
-TurkSign446, hazır MediaPipe özellikleri sayesinde dört haftalık süre içinde ön işleme yükünü azaltma potansiyeli taşıdığı için öncelikli aday olarak seçildi. Zenodo kaydında CC BY 4.0 görünmekle birlikte dosyalar Restricted durumunda; lisans erişim yetkisi yerine geçmez. Ekip, veri yöneticisine 23.12.2026 tarihinde erişim isteğini e-postayla ilettiğini bildirdi. İzin gelene kadar yerel kamera prototipi geliştirilebilir. Gerçek dosya düzeni, özellik şeması, Türkçe sınıf etiketleri ve kişi kimlikleri görülmeden uyum varsayılmaz. AUTSL ChaLearn RGB sürümü alternatif olarak korunur; orijinal sürüm ve yarışma alt kümesinin örnek sayıları farklıdır. Resmi split korunmalıdır. Her iki kaynağın da gerçek verileri henüz indirilmedi.
+## Güncel aday: AUTSL Mini
+
+[Kaggle sayfası](https://www.kaggle.com/datasets/trnvngquct/autsl-mini-20-actions-mediapipe-landmarks) üzerinde `AUSTL_processed_landmark_small/{train,val,test}.csv`, `participant_id`, `sequence_id`, `sign`, `path` alanları ve `.parquet` örnek dosyaları görüldü. Sayısal işaret etiketlerinin Türkçe sözlüğü ve landmark şeması bilinmiyor; veri kartının başlığındaki 20 işaret ve CSV önizlemesindeki 0–20 aralığı, gerçek sınıf sayısı olarak kabul edilmez. [Envanter notebook'u](../notebooks/02_AUTSL_Mini_Inventory.ipynb) bu aday için ayrılmıştır; iki kurgusal denetim yerel ortamda çalıştırıldı. Gerçek veri hücresi, kullanım koşulları doğrulanana kadar pasiftir. Kaynak izinleri, bulut işleme koşulları ve veri setine özgü etiket eşlemesi netleşmeden model eğitilmez. Orijinal AUTSL'nin [akademik kullanım sınırı](https://www.sign-lang.uni-hamburg.de/lrec/data/autsl.html) korunur.
+
+## İlk seçim gerekçesi (23.12.2026)
+
+TurkSign446, hazır MediaPipe özellikleri sayesinde dört haftalık süre içinde ön işleme yükünü azaltma potansiyeli taşıdığı için öncelikli aday olarak seçildi. Zenodo kaydında CC BY 4.0 görünmekle birlikte dosyalar Restricted durumunda; lisans erişim yetkisi yerine geçmez. Ekip, veri yöneticisine 23.12.2026 tarihinde erişim isteğini e-postayla ilettiğini bildirdi. Ekip 24.12.2026 tarihinde veri sahibinin şimdilik paylaşım yapamadığını bildirdi; bunun üzerine alternatif AUTSL Mini incelendi. Yerel kamera prototipi paralel geliştirilebilir. Gerçek dosya düzeni, özellik şeması, Türkçe sınıf etiketleri ve kişi kimlikleri görülmeden uyum varsayılmaz. AUTSL ChaLearn RGB sürümü alternatif olarak korunur; orijinal sürüm ve yarışma alt kümesinin örnek sayıları farklıdır. Resmi split korunmalıdır. Her iki kaynağın da gerçek verileri henüz indirilmedi.
 
 ## Kullanım sınırı
 
@@ -55,7 +61,9 @@ Onaylanmış 15 gerçek sınıf ID'siyle yeniden çalıştırırken `--class-ids
 - [x] Veri envanteri ve kurgusal testlerle doğrulanan kod hazırlandı.
 - [x] TurkSign446 kaydındaki CC BY 4.0 lisansı görüldü.
 - [x] Ekip erişim talebi gönderdiğini bildirdi.
-- [ ] Dosya erişim izni ve ek kullanım koşulları doğrulandı.
+- [x] TurkSign446 erişim talebine olumsuz yanıt alındığı ekip tarafından bildirildi.
+- [x] AUTSL Mini kamuya açık veri kartı ve CSV şeması incelendi; kurgusal denetim notebook'u hazır.
+- [ ] Seçilecek veri kaynağının dosya erişim izni ve ek kullanım koşulları doğrulandı.
 - [ ] Resmi dosyalar indirildi.
 - [ ] 15 sınıf kesinleşti.
 - [ ] Gerçek veri envanteri başarılı.
