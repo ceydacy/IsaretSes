@@ -8,9 +8,8 @@
 |---|---:|---:|---:|---|
 | AUTSL (orijinal) | 226 | 43 | 38.336 | Akademik/araştırma kullanımına sınırlı; ticari kullanım yok. |
 | AUTSL (ChaLearn 2021) | 226 | 43 | 36.302 | Resmi 31/6/6 kişi ayrımı, kayıt/şartlar ve arşiv anahtarı; alternatif. |
-| TurkSign446 | 446 | 10 | 44.600 | MediaPipe Holistic 1662 özellik/kare. Zenodo kaydında CC BY 4.0; dosyalar erişime kapalı. Öncelikli aday; izin bekleniyor. |
+| TurkSign446 | 446 | 10 | 44.600 | MediaPipe Holistic 1662 özellik/kare. Zenodo kaydında CC BY 4.0; dosyalar erişime kapalı. Ekip, şu an paylaşım yapılamadığı yanıtını aldı. |
 | BosphorusSign22k | 744 | 6 | 22.542 | Araştırma için yazarlara EULA sunulması gerekiyor; alternatif. |
-
 | AUTSL Mini (Kaggle) | Kartta 20; kesin sayı doğrulanmadı | Klasörlerde 31/6/6; CSV'de kişi kimliği var, ayrımlar doğrulanmadı | 3.322 dosya (örnek sayısı değil) | 3,46 GB; hazır Parquet + CSV; Apache 2.0 etiketi var ancak kaynak izinleri doğrulanmadı. |
 
 ## Güncel aday: AUTSL Mini
