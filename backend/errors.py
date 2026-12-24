@@ -7,6 +7,7 @@ from sqlalchemy.exc import OperationalError
 from werkzeug.exceptions import HTTPException
 
 from backend.extensions import db, login_manager
+from backend.utils.exceptions import ApiError
 from backend.utils.responses import error_response
 
 HTTP_ERRORS = {
@@ -29,6 +30,12 @@ def _is_api_request():
 
 
 def register_error_handlers(app):
+    @app.errorhandler(ApiError)
+    def handle_api_error(error):
+        return error_response(
+            error.message, error.error_code, error.status, error.data
+        )
+
     @app.errorhandler(CSRFError)
     def handle_csrf(error):
         return error_response("CSRF doğrulaması başarısız.", "CSRF_ERROR", 400)

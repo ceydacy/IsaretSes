@@ -2,7 +2,7 @@
 from flask import Flask
 
 from backend.config import BASE_DIR, get_config
-from backend.extensions import csrf, db, login_manager, migrate
+from backend.extensions import csrf, db, limiter, login_manager, migrate
 
 
 def create_app(config_name=None):
@@ -23,6 +23,7 @@ def create_app(config_name=None):
     migrate.init_app(app, db, directory=str(BASE_DIR / "migrations"))
     login_manager.init_app(app)
     csrf.init_app(app)
+    limiter.init_app(app)
 
     # Modeller import edilmeden migration araçları tabloları göremez.
     from backend import models  # noqa: F401

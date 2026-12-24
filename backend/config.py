@@ -1,5 +1,6 @@
 """Merkezi yapılandırma. Gizli değerler yalnızca ortam değişkenlerinden okunur."""
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -61,6 +62,11 @@ def get_config(name=None):
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": name == "production",  # yalnızca HTTPS
+        "PERMANENT_SESSION_LIFETIME": timedelta(hours=8),
+        "WTF_CSRF_TIME_LIMIT": None,  # token oturumla birlikte geçersiz olur
+        # Sayaçlar uygulamanın belleğindedir; yeniden başlatınca sıfırlanır.
+        "RATELIMIT_STORAGE_URI": "memory://",
+        "RATELIMIT_HEADERS_ENABLED": True,  # 429 yanıtına Retry-After ekler
         "MAX_CONTENT_LENGTH": 1024 * 1024,  # istek gövdesi en fazla 1 MB
     }
 

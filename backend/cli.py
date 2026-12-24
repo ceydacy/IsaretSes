@@ -10,6 +10,9 @@ from sqlalchemy import select
 from backend.config import BASE_DIR
 from backend.extensions import db
 from backend.models import Event, Lesson, Question, Sign, User
+from backend.services.auth_service import create_user
+from backend.utils.exceptions import ApiError, ValidationError
+from backend.utils.validators import validate_registration
 
 SEED_FILE = BASE_DIR / "database" / "seed_data.json"
 SEED_EMAIL = "demo-icerik@example.invalid"
@@ -69,6 +72,23 @@ def seed_demo_data():
 
 
 def register_commands(app):
+    @app.cli.command("create-admin")
+    @click.option("--name", prompt="Ad soyad")
+    @click.option("--email", prompt="E-posta")
+    @click.password_option(prompt="Parola", confirmation_prompt="Parola tekrar")
+    def create_admin(name, email, password):
+        """Yönetici hesabı oluşturur. Parola ekranda görünmez."""
+        try:
+            fields = validate_registration(
+                {"full_name": name, "email": email, "password": password}
+            )
+            create_user(**fields, role="admin")
+        except ValidationError as error:
+            raise click.ClickException(" ".join(error.data["fields"].values()))
+        except ApiError as error:
+            raise click.ClickException(error.message)
+        click.echo("Yönetici hesabı oluşturuldu.")
+
     @app.cli.command("seed-demo")
     def seed_demo():
         """Demo verilerini ekler (tekrar çalıştırılabilir)."""
