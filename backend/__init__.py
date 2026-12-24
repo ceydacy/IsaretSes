@@ -1,0 +1,36 @@
+"""İşaretSes backend paketi (Application Factory)."""
+from flask import Flask
+
+from backend.config import BASE_DIR, get_config
+from backend.extensions import csrf, db, login_manager, migrate
+
+
+def create_app(config_name=None):
+    """Flask uygulamasını oluşturur.
+
+    config_name verilmezse APP_ENV ortam değişkeni kullanılır.
+    """
+    app = Flask(
+        __name__,
+        template_folder=str(BASE_DIR / "frontend" / "templates"),
+        static_folder=str(BASE_DIR / "frontend" / "static"),
+        static_url_path="/static",
+    )
+    app.config.from_mapping(get_config(config_name))
+    app.json.ensure_ascii = False  # Türkçe karakterler JSON'da okunur kalsın
+
+    db.init_app(app)
+    migrate.init_app(app, db, directory=str(BASE_DIR / "migrations"))
+    login_manager.init_app(app)
+    csrf.init_app(app)
+
+    # Modeller import edilmeden migration araçları tabloları göremez.
+    from backend import models  # noqa: F401
+    from backend.cli import register_commands
+    from backend.errors import register_error_handlers
+    from backend.routes import register_blueprints
+
+    register_blueprints(app)
+    register_error_handlers(app)
+    register_commands(app)
+    return app

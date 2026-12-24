@@ -1,0 +1,77 @@
+"""Terminalden çalıştırılan yönetim komutları (flask <komut>)."""
+import json
+import secrets
+from datetime import datetime, timedelta, timezone
+
+import click
+from flask import current_app
+from sqlalchemy import select
+
+from backend.config import BASE_DIR
+from backend.extensions import db
+from backend.models import Event, Lesson, Question, Sign, User
+
+SEED_FILE = BASE_DIR / "database" / "seed_data.json"
+SEED_EMAIL = "demo-icerik@example.invalid"
+
+
+def _demo_owner():
+    """Demo içeriklerin sahibi. Pasiftir ve parolası bilinmez; giriş yapamaz."""
+    owner = db.session.scalar(select(User).filter_by(email=SEED_EMAIL))
+    if owner is None:
+        owner = User(full_name="Demo İçerik", email=SEED_EMAIL, is_active=False)
+        owner.set_password(secrets.token_urlsafe(32))
+        db.session.add(owner)
+        db.session.flush()
+    return owner
+
+
+def seed_demo_data():
+    """Eksik demo kayıtlarını ekler, mevcut kayıtlara dokunmaz."""
+    data = json.loads(SEED_FILE.read_text(encoding="utf-8"))
+    owner = _demo_owner()
+    added = 0
+
+    signs = {}
+    for item in data["signs"]:
+        sign = db.session.scalar(
+            select(Sign).filter_by(word=item["word"], category=item["category"])
+        )
+        if sign is None:
+            sign = Sign(**item)
+            db.session.add(sign)
+            added += 1
+        signs[item["word"]] = sign
+
+    for item in data["lessons"]:
+        questions = item.pop("questions")
+        if db.session.scalar(select(Lesson).filter_by(title=item["title"])):
+            continue
+        lesson = Lesson(**item, creator=owner)
+        for question in questions:
+            word = question.pop("sign", None)
+            lesson.questions.append(Question(**question, sign=signs.get(word)))
+        db.session.add(lesson)
+        added += 1 + len(questions)
+
+    for item in data["events"]:
+        days = item.pop("days_from_now")
+        if db.session.scalar(select(Event).filter_by(title=item["title"])):
+            continue
+        date = datetime.now(timezone.utc).replace(
+            tzinfo=None, hour=11, minute=0, second=0, microsecond=0
+        ) + timedelta(days=days)
+        db.session.add(Event(**item, event_date=date, creator=owner))
+        added += 1
+
+    db.session.commit()
+    return added
+
+
+def register_commands(app):
+    @app.cli.command("seed-demo")
+    def seed_demo():
+        """Demo verilerini ekler (tekrar çalıştırılabilir)."""
+        if current_app.config["ENV_NAME"] == "production":
+            raise click.ClickException("Demo verisi yayın ortamına eklenemez.")
+        click.echo(f"Demo verisi hazır. Eklenen kayıt: {seed_demo_data()}")
