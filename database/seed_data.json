@@ -1,0 +1,128 @@
+{
+  "_aciklama": "Yalnızca geliştirme ve test içindir. İşaret açıklamaları ve medya, TİD uzmanı ve lisans kontrolünden sonra eklenecektir.",
+  "signs": [
+    {
+      "word": "Merhaba",
+      "category": "selamlasma",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Günaydın",
+      "category": "selamlasma",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Hoşça kal",
+      "category": "selamlasma",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Teşekkürler",
+      "category": "nezaket",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Lütfen",
+      "category": "nezaket",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Su",
+      "category": "ihtiyac",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Yemek",
+      "category": "ihtiyac",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Yardım",
+      "category": "ihtiyac",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Evet",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Hayır",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "İyi",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Kötü",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Tamam",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Anlamadım",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Bekle",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    }
+  ],
+  "lessons": [
+    {
+      "title": "[DEMO] İşaretSes'e Giriş",
+      "description": "[DEMO] Mini test akışını denemek için örnek ders.",
+      "content": "[DEMO] TİD, Türk İşaret Dili'nin kısaltmasıdır. İşaretSes, profesyonel işaret dili tercümanının yerine geçmez.",
+      "difficulty": "beginner",
+      "is_published": false,
+      "questions": [
+        {
+          "question_text": "[DEMO] TİD kısaltmasının açılımı nedir?",
+          "option_a": "Türk İşaret Dili",
+          "option_b": "Temel İletişim Dersi",
+          "option_c": "Türkçe İfade Dizini",
+          "option_d": "Teknik İşaret Dosyası",
+          "correct_option": "A",
+          "explanation": "TİD, Türk İşaret Dili demektir."
+        },
+        {
+          "question_text": "[DEMO] İşaretSes profesyonel tercümanın yerine geçer mi?",
+          "option_a": "Her zaman",
+          "option_b": "Yalnızca acil durumlarda",
+          "option_c": "Hayır",
+          "option_d": "Yalnızca hastanede",
+          "correct_option": "C",
+          "explanation": "Uygulama yalnızca iletişime yardımcı olur."
+        },
+        {
+          "question_text": "[DEMO] \"Merhaba\" sözlükte hangi kategoridedir?",
+          "option_a": "Temel ihtiyaç",
+          "option_b": "Selamlaşma",
+          "option_c": "Nezaket",
+          "option_d": "Genel",
+          "correct_option": "B",
+          "explanation": "\"Merhaba\" selamlaşma kategorisindedir.",
+          "sign": "Merhaba"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "title": "[DEMO] İşaret Dili Farkındalık Buluşması",
+      "description": "[DEMO] Örnek kayıttır; gerçek bir etkinlik değildir.",
+      "location": "Bartın Üniversitesi",
+      "status": "planned",
+      "days_from_now": 14
+    }
+  ]
+}
