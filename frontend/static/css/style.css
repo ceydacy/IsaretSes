@@ -1,11 +1,11 @@
 :root {
     --is-navy: #12384D;
-    --is-teal: #0D9488;
-    --is-teal-hover: #0F766E;
+    --is-teal: #0F766E;
+    --is-teal-hover: #115E59;
     --is-bg: #F1F5F9;
     --is-surface: #FFFFFF;
     --is-text: #1E293B;
-    --is-muted: #64748B;
+    --is-muted: #475569;
     --is-border: #CBD5E1;
     --is-success: #16A34A;
     --is-warning: #F59E0B;
@@ -57,6 +57,14 @@ body {
     background-color: var(--is-teal-hover);
     border-color: var(--is-teal-hover);
     color: #FFFFFF;
+}
+
+.btn-accent:disabled,
+.btn-accent.disabled {
+    background-color: var(--is-teal);
+    border-color: var(--is-teal);
+    color: #FFFFFF;
+    opacity: 0.7;
 }
 
 /* Kartlar ve Yüzeyler */
