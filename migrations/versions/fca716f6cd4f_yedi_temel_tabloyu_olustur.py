@@ -35,7 +35,7 @@ def upgrade():
     sa.UniqueConstraint('model_label', name=op.f('uq_signs_model_label')),
     sa.UniqueConstraint('word', 'category', name=op.f('uq_signs_word_category')),
     mysql_charset='utf8mb4',
-    mysql_collate='utf8mb4_tr_0900_ai_ci',
+    mysql_collate='utf8mb4_unicode_ci',
     mysql_engine='InnoDB'
     )
     with op.batch_alter_table('signs', schema=None) as batch_op:
@@ -53,7 +53,7 @@ def upgrade():
     sa.PrimaryKeyConstraint('id', name=op.f('pk_users')),
     sa.UniqueConstraint('email', name=op.f('uq_users_email')),
     mysql_charset='utf8mb4',
-    mysql_collate='utf8mb4_tr_0900_ai_ci',
+    mysql_collate='utf8mb4_unicode_ci',
     mysql_engine='InnoDB'
     )
     op.create_table('events',
@@ -69,7 +69,7 @@ def upgrade():
     sa.ForeignKeyConstraint(['created_by'], ['users.id'], name=op.f('fk_events_created_by_users'), ondelete='RESTRICT'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_events')),
     mysql_charset='utf8mb4',
-    mysql_collate='utf8mb4_tr_0900_ai_ci',
+    mysql_collate='utf8mb4_unicode_ci',
     mysql_engine='InnoDB'
     )
     with op.batch_alter_table('events', schema=None) as batch_op:
@@ -87,7 +87,7 @@ def upgrade():
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], name=op.f('fk_feedback_user_id_users'), ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_feedback')),
     mysql_charset='utf8mb4',
-    mysql_collate='utf8mb4_tr_0900_ai_ci',
+    mysql_collate='utf8mb4_unicode_ci',
     mysql_engine='InnoDB'
     )
     with op.batch_alter_table('feedback', schema=None) as batch_op:
@@ -108,7 +108,7 @@ def upgrade():
     sa.ForeignKeyConstraint(['created_by'], ['users.id'], name=op.f('fk_lessons_created_by_users'), ondelete='RESTRICT'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_lessons')),
     mysql_charset='utf8mb4',
-    mysql_collate='utf8mb4_tr_0900_ai_ci',
+    mysql_collate='utf8mb4_unicode_ci',
     mysql_engine='InnoDB'
     )
     with op.batch_alter_table('lessons', schema=None) as batch_op:
@@ -130,7 +130,7 @@ def upgrade():
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], name=op.f('fk_attempts_user_id_users'), ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_attempts')),
     mysql_charset='utf8mb4',
-    mysql_collate='utf8mb4_tr_0900_ai_ci',
+    mysql_collate='utf8mb4_unicode_ci',
     mysql_engine='InnoDB'
     )
     with op.batch_alter_table('attempts', schema=None) as batch_op:
@@ -153,7 +153,7 @@ def upgrade():
     sa.ForeignKeyConstraint(['sign_id'], ['signs.id'], name=op.f('fk_questions_sign_id_signs'), ondelete='SET NULL'),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_questions')),
     mysql_charset='utf8mb4',
-    mysql_collate='utf8mb4_tr_0900_ai_ci',
+    mysql_collate='utf8mb4_unicode_ci',
     mysql_engine='InnoDB'
     )
     with op.batch_alter_table('questions', schema=None) as batch_op:
