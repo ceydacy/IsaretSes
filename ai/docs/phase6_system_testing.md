@@ -95,4 +95,17 @@ Aşağıdakiler kanıtlandığında veya eksikler gerçekçi biçimde raporland�
 - [ ] Farkındalık etkinliği ve uzman görüşmesi durum kaydı.
 - [ ] Veri saklamama kontrolü; tüm açık sorunların ve sonuçların raporlanması.
 
-**Şu anda tamamlanan kanıt:** 28 Python + 6 JavaScript otomatik test başarılı; yerel web tahmini ve manuel seslendirme bir örnekte başarılı. Bu kayıt, 34 otomatik testin gerçek TİD doğruluk testi olduğunu göstermez.
+**Güncel otomatik test kanıtı (25.12.2026):** Ceyda'nın Windows ortamında `cac768a` sürümünde aşağıdaki birleşik komut çalıştırıldı:
+
+```cmd
+python -m unittest ai.scripts.test_live_inference ai.scripts.test_web_model_service ai.scripts.test_benchmark_performance -v
+```
+
+| Test grubu | Başarılı / toplam |
+|---|---:|
+| Çıkarım motoru, paket, kamera döngüsü ve mod seçimi | 25 / 25 |
+| Web servisi ve Flask sözleşmesi (CSRF dahil) | 10 / 10 |
+| Performans aracı | 7 / 7 |
+| **Python toplam** | **42 / 42** |
+
+Terminal: `Ran 42 tests in 0.362s`, `OK`. Başarısız: 0; atlanan: 0. Önceki geliştirme ortamında ayrıca 7/7 JavaScript testi başarılıydı. Bunlar sentetik/otomatik yazılım kontrolleridir; gerçek TİD doğruluğu, tüm Flask/MySQL uygulamasının entegrasyonu veya gönüllü kullanıcı testi değildir. Yeni web sürümünde 50 ms istek-sonuç gözlemi ve önceki manuel seslendirme kanıtı mevcuttur. Graph/eager çalışma durumu ve yeni saha gecikme ölçümleri ayrıca teyit edilecektir.
