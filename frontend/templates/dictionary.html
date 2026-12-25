@@ -30,9 +30,6 @@
                     <label for="dictionaryCategory" class="form-label fw-semibold small">Kategori</label>
                     <select id="dictionaryCategory" class="form-select">
                         <option value="all" selected>Tüm Kategoriler</option>
-                        <option value="selamlasma">Selamlaşma</option>
-                        <option value="ihtiyac">Temel İhtiyaç</option>
-                        <option value="nezaket">Nezaket</option>
                     </select>
                 </div>
             </div>
@@ -45,6 +42,7 @@
 
         <!-- Kelime Kartları Alanı (dictionary.js ile doldurulacak) -->
         <div id="dictionaryGrid" class="row g-4" aria-live="polite"></div>
+        <button type="button" id="dictionaryMore" class="btn btn-outline-secondary mt-3 d-none">Daha fazla göster</button>
 
         <!-- Kelime Detay Kartı -->
         <div id="dictionaryDetailPanel" class="is-card p-4 mt-4 d-none" aria-live="polite">
@@ -60,7 +58,8 @@
                 <button type="button" class="btn btn-accent btn-sm" id="detailSpeakBtn">
                     <i class="bi bi-volume-up me-1" aria-hidden="true"></i>Türkçe Seslendir
                 </button>
-                <a href="recognition.html" class="btn btn-outline-secondary btn-sm">Canlı Tanımada Dene</a>
+                <a id="detailMedia" class="btn btn-outline-secondary btn-sm d-none" target="_blank" rel="noopener">Görsel / Video</a>
+                <a href="{{ url_for('main.recognition') }}" class="btn btn-outline-secondary btn-sm">Canlı Tanımada Dene</a>
             </div>
         </div>
     </div>
@@ -68,7 +67,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/api.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/speech.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/dictionary.js') }}" defer></script>
 {% endblock %}

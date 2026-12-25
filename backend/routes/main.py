@@ -1,6 +1,6 @@
-"""Ana sayfa ve sistem durumu."""
-from flask import Blueprint, current_app, render_template
-from jinja2 import TemplateNotFound
+"""Sayfalar ve sistem durumu."""
+from flask import Blueprint, abort, current_app, redirect, render_template, url_for
+from flask_login import current_user
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -9,22 +9,63 @@ from backend.utils.responses import error_response, success_response
 
 main_bp = Blueprint("main", __name__)
 
-PLACEHOLDER = """<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>İşaretSes</title></head>
-<body><h1>İşaretSes backend çalışıyor</h1>
-<p>Her işaret bir ses, her ses bir köprü.</p>
-<p><a href="/api/health">Sistem durumu</a></p></body></html>"""
-
 
 @main_bp.get("/")
 def index():
-    try:
-        return render_template("index.html")
-    except TemplateNotFound as error:
-        # Frontend henüz bu branch'te değilse backend tek başına çalışabilsin.
-        if error.name != "index.html":
-            raise
-        return PLACEHOLDER
+    return render_template("index.html")
+
+
+@main_bp.get("/recognition")
+def recognition():
+    return render_template("recognition.html")
+
+
+@main_bp.get("/dictionary")
+def dictionary():
+    return render_template("dictionary.html")
+
+
+@main_bp.get("/education")
+def education():
+    return render_template("education.html")
+
+
+@main_bp.get("/quiz")
+def quiz():
+    return render_template("quiz.html")
+
+
+@main_bp.get("/events")
+def events():
+    return render_template("events.html")
+
+
+@main_bp.get("/feedback")
+def feedback():
+    return render_template("feedback.html")
+
+
+@main_bp.get("/login")
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+    return render_template("login.html")
+
+
+@main_bp.get("/register")
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+    return render_template("register.html")
+
+
+@main_bp.get("/admin")
+def admin():
+    if not current_user.is_authenticated:
+        return redirect(url_for("main.login"))
+    if not current_user.is_admin:
+        abort(403)
+    return render_template("admin.html")
 
 
 @main_bp.get("/api/health")

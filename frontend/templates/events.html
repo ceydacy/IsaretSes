@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Gönüllülük Etkinlikleri{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1" style="color: var(--is-navy);">Gönüllülük Etkinlikleri</h1>
+        <p class="text-secondary mb-4">Planlanan ve tamamlanan farkındalık çalışmaları.</p>
+        <div class="mb-4">
+            <label for="eventFilter" class="form-label fw-semibold">Durum</label>
+            <select id="eventFilter" class="form-select">
+                <option value="">Tümü</option>
+                <option value="planned">Planlanan</option>
+                <option value="completed">Tamamlanan</option>
+                <option value="cancelled">İptal edilen</option>
+            </select>
+        </div>
+        <div id="eventStatus" class="alert alert-secondary" role="status">Yükleniyor...</div>
+        <div id="eventList" class="row g-4"></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/events.js') }}" defer></script>
+{% endblock %}

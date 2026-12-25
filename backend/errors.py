@@ -1,7 +1,7 @@
 """Merkezi hata yönetimi. /api altındaki hatalar JSON olarak döner."""
 import traceback
 
-from flask import current_app, request
+from flask import current_app, render_template, request
 from flask_wtf.csrf import CSRFError
 from sqlalchemy.exc import OperationalError
 from werkzeug.exceptions import HTTPException
@@ -29,6 +29,13 @@ def _is_api_request():
     return request.path.startswith("/api/")
 
 
+def _respond(message, code, status, data=None):
+    """API isteklerine JSON, sayfa isteklerine HTML hata yanıtı."""
+    if _is_api_request():
+        return error_response(message, code, status, data)
+    return render_template("error.html", message=message, status=status), status
+
+
 def register_error_handlers(app):
     @app.errorhandler(ApiError)
     def handle_api_error(error):
@@ -42,18 +49,19 @@ def register_error_handlers(app):
 
     @app.errorhandler(HTTPException)
     def handle_http(error):
-        # Yönlendirmeler ve normal sayfalar Flask'ın kendi yanıtını kullanır.
-        if not _is_api_request() or error.code is None or error.code < 400:
-            return error
+        if error.code is None or error.code < 400:
+            return error  # yönlendirme
         code, message = HTTP_ERRORS.get(error.code, ("HTTP_ERROR", "İstek başarısız."))
-        return error_response(message, code, error.code)
+        if error.code == 404 and not _is_api_request():
+            message = "Sayfa bulunamadı."
+        return _respond(message, code, error.code)
 
     @app.errorhandler(OperationalError)
     def handle_database(error):
         db.session.rollback()
         # Ayrıntı (SQL, parametre) kişisel veri içerebilir; yalnızca türü logla.
         current_app.logger.error("Veritabanı hatası: %s", type(error.orig).__name__)
-        return error_response(
+        return _respond(
             "Veritabanına şu anda ulaşılamıyor.", "DATABASE_UNAVAILABLE", 503
         )
 
@@ -67,7 +75,7 @@ def register_error_handlers(app):
             type(error).__name__,
             "".join(traceback.format_tb(error.__traceback__)),
         )
-        return error_response("Sunucu hatası oluştu.", "INTERNAL_ERROR", 500)
+        return _respond("Sunucu hatası oluştu.", "INTERNAL_ERROR", 500)
 
     @login_manager.unauthorized_handler
     def handle_unauthorized():

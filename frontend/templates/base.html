@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}İşaretSes{% endblock %} | Yapay Zekâ Destekli TİD Platformu</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,9 +25,9 @@
   <a class="skip-link visually-hidden-focusable" href="#main-content">Ana içeriğe atla</a>
 
   <header>
-    <nav class="navbar navbar-expand-lg navbar-dark is-navbar sticky-top" aria-label="Ana navigasyon">
+    <nav class="navbar navbar-expand-xl navbar-dark is-navbar sticky-top" aria-label="Ana navigasyon">
       <div class="container">
-        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="index.html">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('main.index') }}">
           <span class="is-logo-mark" aria-hidden="true">İS</span>
           <span>İşaretSes</span>
         </a>
@@ -37,18 +38,26 @@
         </button>
 
         <div class="collapse navbar-collapse" id="mainNav">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
-            <li class="nav-item"><a class="nav-link" href="index.html">Ana Sayfa</a></li>
-            <li class="nav-item"><a class="nav-link" href="recognition.html">Canlı Tanıma</a></li>
-            <li class="nav-item"><a class="nav-link" href="dictionary.html">Sözlük</a></li>
-            <li class="nav-item"><a class="nav-link" href="education.html">Eğitim</a></li>
-            <li class="nav-item"><a class="nav-link" href="quiz.html">Mini Test</a></li>
-            <li class="nav-item"><a class="nav-link" href="events.html">Gönüllülük</a></li>
-            <li class="nav-item"><a class="nav-link" href="feedback.html">Geri Bildirim</a></li>
+          <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Ana Sayfa</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.recognition') }}">Canlı Tanıma</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.dictionary') }}">Sözlük</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.education') }}">Eğitim</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.quiz') }}">Mini Test</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.events') }}">Gönüllülük</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('main.feedback') }}">Geri Bildirim</a></li>
           </ul>
-          <div class="d-flex gap-2">
-            <a class="btn btn-outline-light btn-sm" href="login.html">Giriş Yap</a>
-            <a class="btn btn-accent btn-sm" href="register.html">Kayıt Ol</a>
+          <div class="d-flex gap-2 align-items-center">
+            {% if current_user.is_authenticated %}
+            {% if current_user.is_admin %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('main.admin') }}">Yönetim</a>
+            {% endif %}
+            <span class="navbar-text text-white small text-truncate d-xl-none d-xxl-inline" style="max-width: 9rem;">{{ current_user.full_name }}</span>
+            <button type="button" id="logoutBtn" class="btn btn-accent btn-sm">Çıkış Yap</button>
+            {% else %}
+            <a class="btn btn-outline-light btn-sm" href="{{ url_for('main.login') }}">Giriş Yap</a>
+            <a class="btn btn-accent btn-sm" href="{{ url_for('main.register') }}">Kayıt Ol</a>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -68,14 +77,16 @@
             Çalışmaları</small>
         </div>
         <div class="col-md-6 text-md-end">
-          <a class="footer-link me-3" href="feedback.html">İletişim &amp; Geri Bildirim</a>
-          <a class="footer-link" href="recognition.html#privacy">Gizlilik</a>
+          <a class="footer-link me-3" href="{{ url_for('main.feedback') }}">İletişim &amp; Geri Bildirim</a>
+          <a class="footer-link" href="{{ url_for('main.recognition') }}#privacy">Gizlilik</a>
         </div>
       </div>
     </div>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/api.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/dom.js') }}" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>

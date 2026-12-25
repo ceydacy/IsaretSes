@@ -21,10 +21,10 @@
           İşitme engelli bireyler ile işaret dili bilmeyen kişiler arasındaki iletişim engelini azaltmaya yönelik yapay zekâ destekli Türk İşaret Dili (TİD) tanıma ve öğrenme platformu. İlk aşamada 15, mümkünse 30 TİD kelimesinin tanınması hedeflenmektedir.
         </p>
         <div class="d-flex flex-wrap gap-3">
-          <a href="recognition.html" class="btn btn-accent btn-lg px-4">
+          <a href="{{ url_for('main.recognition') }}" class="btn btn-accent btn-lg px-4">
             <i class="bi bi-camera-video me-2" aria-hidden="true"></i>İşaret Tanımaya Başla
           </a>
-          <a href="dictionary.html" class="btn btn-outline-secondary btn-lg px-4">
+          <a href="{{ url_for('main.dictionary') }}" class="btn btn-outline-secondary btn-lg px-4">
             <i class="bi bi-book me-2" aria-hidden="true"></i>Türk İşaret Dili Sözlüğüne Git
           </a>
         </div>
@@ -102,7 +102,7 @@
         <div class="is-card p-4 h-100">
           <h2 class="h5 fw-bold" style="color: var(--is-navy);">Toplumsal Faydalar</h2>
           <p class="text-secondary">Günlük karşılaşmalarda temel iletişim kopukluklarını azaltmayı ve TİD farkındalığını artırmayı amaçlar.</p>
-          <a href="recognition.html#privacy" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+          <a href="{{ url_for('main.recognition') }}#privacy" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
             Gizlilik ilkelerini incele →
           </a>
         </div>
@@ -111,7 +111,7 @@
         <div class="is-card p-4 h-100">
           <h2 class="h5 fw-bold" style="color: var(--is-navy);">Eğitim ve Mini Testler</h2>
           <p class="text-secondary">Başlangıç seviyesi anlatımlar, kelime kartları ve etkileşimli testlerle TİD öğrenmeyi destekler.</p>
-          <a href="education.html" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+          <a href="{{ url_for('main.education') }}" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
             Eğitim içeriklerine git →
           </a>
         </div>
@@ -120,7 +120,7 @@
         <div class="is-card p-4 h-100">
           <h2 class="h5 fw-bold" style="color: var(--is-navy);">Gönüllülük Etkinlikleri</h2>
           <p class="text-secondary">Planlanan ve tamamlanan farkındalık çalışmaları bu bölümde şeffaf biçimde paylaşılır.</p>
-          <a href="events.html" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+          <a href="{{ url_for('main.events') }}" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
             Etkinlikleri görüntüle →
           </a>
         </div>

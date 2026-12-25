@@ -15,7 +15,7 @@
 
                     <div id="registerFeedback" class="alert d-none" role="alert" aria-live="assertive"></div>
 
-                    <form id="registerForm" novalidate>
+                    <form id="registerForm" method="post" data-endpoint="/api/auth/register" data-redirect="/login" novalidate>
                         <div class="mb-3">
                             <label for="registerName" class="form-label fw-semibold">Ad Soyad</label>
                             <input type="text" id="registerName" name="full_name" class="form-control" required
@@ -35,7 +35,7 @@
                             <div class="input-group">
                                 <input type="password" id="registerPassword" name="password" class="form-control"
                                     required minlength="8" autocomplete="new-password">
-                                <button class="btn btn-outline-secondary" type="button" id="toggleRegisterPassword"
+                                <button class="btn btn-outline-secondary" type="button" id="toggleRegisterPassword" data-toggle-password="#registerPassword"
                                     aria-label="Parolayı göster veya gizle">
                                     <i class="bi bi-eye" aria-hidden="true"></i>
                                 </button>
@@ -46,6 +46,7 @@
                         <div class="mb-3">
                             <label for="registerPasswordConfirm" class="form-label fw-semibold">Parola Tekrar</label>
                             <input type="password" id="registerPasswordConfirm" name="password_confirm"
+                                data-password-confirm="#registerPassword"
                                 class="form-control" required autocomplete="new-password">
                             <div class="invalid-feedback">Parolalar birbiriyle eşleşmelidir.</div>
                         </div>
@@ -53,7 +54,7 @@
                         <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" id="registerPrivacyAccept" required>
                             <label class="form-check-label small" for="registerPrivacyAccept">
-                                <a href="recognition.html#privacy" class="text-decoration-none"
+                                <a href="{{ url_for('main.recognition') }}#privacy" class="text-decoration-none"
                                     style="color: var(--is-teal);">Gizlilik bilgilendirmesini</a> okudum ve kabul
                                 ediyorum.
                             </label>
@@ -66,7 +67,7 @@
                         </div>
 
                         <p class="text-center small text-secondary mb-0">
-                            Zaten hesabınız var mı? <a href="login.html" class="fw-semibold"
+                            Zaten hesabınız var mı? <a href="{{ url_for('main.login') }}" class="fw-semibold"
                                 style="color: var(--is-teal);">Giriş Yap</a>
                         </p>
                     </form>
@@ -78,6 +79,5 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/api.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/validation.js') }}" defer></script>
 {% endblock %}

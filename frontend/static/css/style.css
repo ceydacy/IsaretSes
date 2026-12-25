@@ -27,6 +27,11 @@ body {
     box-shadow: 0 2px 12px rgba(18, 56, 77, 0.18);
 }
 
+.is-navbar .nav-link,
+.is-navbar .btn {
+    white-space: nowrap;
+}
+
 .is-logo-mark {
     display: inline-flex;
     align-items: center;

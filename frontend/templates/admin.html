@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Yönetici Paneli{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1" style="color: var(--is-navy);">Yönetici Paneli</h1>
+        <p class="text-secondary mb-4">Kullanıcıları ve site içeriğini yönetin.</p>
+        <div class="nav nav-pills gap-2 mb-3" role="group" aria-label="Yönetim bölümleri">
+            <button type="button" class="nav-link" data-resource="users">Kullanıcılar</button>
+            <button type="button" class="nav-link" data-resource="signs">Sözlük</button>
+            <button type="button" class="nav-link" data-resource="lessons">Eğitimler</button>
+            <button type="button" class="nav-link" data-resource="questions">Sorular</button>
+            <button type="button" class="nav-link" data-resource="events">Etkinlikler</button>
+            <button type="button" class="nav-link" data-resource="feedback">Geri Bildirimler</button>
+        </div>
+        <div id="adminStatus" class="alert d-none" role="status" aria-live="polite"></div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <input type="search" id="adminSearch" class="form-control w-auto flex-grow-1" placeholder="Ara"
+                aria-label="Kayıtlarda ara">
+            <button type="button" id="adminAdd" class="btn btn-accent d-none">Yeni Ekle</button>
+        </div>
+        <div class="is-card table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr id="adminHead"></tr>
+                </thead>
+                <tbody id="adminRows"></tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <button type="button" id="adminPrev" class="btn btn-sm btn-outline-secondary" disabled>Önceki</button>
+            <span id="adminPage" class="small"></span>
+            <button type="button" id="adminNext" class="btn btn-sm btn-outline-secondary" disabled>Sonraki</button>
+        </div>
+
+        <dialog id="adminDialog" class="border-0 rounded-3 p-4" style="width: min(40rem, 95vw);"
+            aria-labelledby="adminFormTitle">
+            <form id="adminForm" novalidate>
+                <h2 id="adminFormTitle" class="h5 fw-bold"></h2>
+                <div id="adminFormStatus" class="alert d-none" role="alert"></div>
+                <div id="adminFields"></div>
+                <button type="submit" class="btn btn-accent">Kaydet</button>
+                <button type="button" id="adminCancel" class="btn btn-outline-secondary">Vazgeç</button>
+            </form>
+        </dialog>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+{% endblock %}

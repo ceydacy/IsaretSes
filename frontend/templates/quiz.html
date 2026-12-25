@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Mini Test{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1" style="color: var(--is-navy);">Mini Test</h1>
+        <p class="text-secondary mb-4">Bir ders seçin ve soruları yanıtlayın. Boş bırakılan sorular yanlış sayılır.</p>
+        <div id="quizStatus" class="alert d-none" role="status" aria-live="polite"></div>
+        {% if current_user.is_authenticated %}
+        <div class="mb-4">
+            <label for="quizLesson" class="form-label fw-semibold">Ders</label>
+            <select id="quizLesson" class="form-select">
+                <option value="">Ders seçin</option>
+            </select>
+        </div>
+        <form id="quizForm" class="d-none mb-5">
+            <div id="quizQuestions"></div>
+            <button type="submit" id="quizSubmit" class="btn btn-accent btn-lg">Testi Bitir</button>
+        </form>
+        <h2 class="h5 fw-bold">Son Sonuçlarım</h2>
+        <div class="is-card table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Ders</th>
+                        <th scope="col">Doğru</th>
+                        <th scope="col">Puan</th>
+                        <th scope="col">Tarih</th>
+                    </tr>
+                </thead>
+                <tbody id="attemptRows"></tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="is-card p-4">
+            <p>Mini testlere katılmak ve sonuçlarınızı kaydetmek için giriş yapmalısınız.</p>
+            <a class="btn btn-accent" href="{{ url_for('main.login') }}">Giriş Yap</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('main.register') }}">Kayıt Ol</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}" defer></script>
+{% endblock %}

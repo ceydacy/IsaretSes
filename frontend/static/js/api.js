@@ -2,6 +2,12 @@
 const ApiClient = (() => {
     const DEFAULT_TIMEOUT_MS = 8000;
 
+    /* Veri değiştiren isteklerde sunucunun beklediği güvenlik başlığı */
+    function csrfHeader(method = "GET") {
+        const token = document.querySelector('meta[name="csrf-token"]')?.content;
+        return method === "GET" || !token ? {} : { "X-CSRFToken": token };
+    }
+
     async function request(url, options = {}) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs || DEFAULT_TIMEOUT_MS);
@@ -11,6 +17,7 @@ const ApiClient = (() => {
                 ...options,
                 headers: {
                     "Content-Type": "application/json",
+                    ...csrfHeader(options.method),
                     ...(options.headers || {}),
                 },
                 signal: controller.signal,
@@ -46,15 +53,22 @@ const ApiClient = (() => {
         return request(url, { ...options, method: "GET" });
     }
 
-    function post(url, body, options = {}) {
-        return request(url, {
+    function send(method) {
+        return (url, body, options = {}) => request(url, {
             ...options,
-            method: "POST",
-            body: JSON.stringify(body),
+            method,
+            body: body === undefined ? undefined : JSON.stringify(body),
         });
     }
 
-    return { get, post, request };
+    return {
+        get,
+        post: send("POST"),
+        put: send("PUT"),
+        patch: send("PATCH"),
+        delete: send("DELETE"),
+        request,
+    };
 })();
 
 window.ApiClient = ApiClient;

@@ -1,6 +1,6 @@
 /* Mobil ve Tablet Uyum Kuralları (360px - 1440px+) */
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
     .is-navbar .navbar-collapse {
         padding-top: 0.75rem;
         padding-bottom: 0.5rem;

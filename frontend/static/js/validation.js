@@ -33,8 +33,9 @@
 
             const value = (input.value || "").trim();
             const type = input.getAttribute("type");
+            const missing = type === "checkbox" ? !input.checked : !value;
 
-            if (input.hasAttribute("required") && !value) {
+            if (input.hasAttribute("required") && missing) {
                 setFieldError(input, "Bu alanın doldurulması zorunludur.");
                 valid = false;
                 return;
@@ -88,31 +89,32 @@
             form.setAttribute("novalidate", "novalidate");
 
             form.addEventListener("submit", async (event) => {
-                const isValid = validateForm(form);
-                if (!isValid) {
-                    event.preventDefault();
-                    const firstInvalid = form.querySelector(".is-invalid");
-                    firstInvalid?.focus();
+                // Form hiçbir durumda tarayıcı tarafından gönderilmez;
+                // aksi hâlde parola adres çubuğunda görünebilirdi.
+                event.preventDefault();
+                if (!validateForm(form)) {
+                    form.querySelector(".is-invalid")?.focus();
                     return;
                 }
 
-                const endpoint = form.getAttribute("data-endpoint");
-                if (endpoint && window.ApiClient) {
-                    event.preventDefault();
-                    const formData = Object.fromEntries(new FormData(form).entries());
-                    const statusEl = form.querySelector("[data-form-status]") || document.querySelector("[data-form-status]");
-                    try {
-                        await window.ApiClient.post(endpoint, formData);
-                        if (statusEl) {
-                            statusEl.className = "alert alert-success mt-3";
-                            statusEl.textContent = "İşlem başarıyla tamamlandı.";
-                        }
-                    } catch (error) {
-                        if (statusEl) {
-                            statusEl.className = "alert alert-danger mt-3";
-                            statusEl.textContent = error.message || "İşlem sırasında bir hata oluştu.";
-                        }
-                    }
+                const alertEl = document.querySelector("#loginFeedback, #registerFeedback");
+                const button = form.querySelector("button[type=submit]");
+                button.disabled = true;
+                try {
+                    const result = await window.ApiClient.post(
+                        form.dataset.endpoint,
+                        Object.fromEntries(new FormData(form).entries())
+                    );
+                    window.Dom.alertBox(alertEl, result.message, "success");
+                    const isAdmin = result.data.csrf_token && result.data.user.role === "admin";
+                    window.location.assign(isAdmin ? "/admin" : form.dataset.redirect);
+                } catch (error) {
+                    button.disabled = false;
+                    window.Dom.alertBox(alertEl, error.message);
+                    const fields = error.payload?.data?.fields || {};
+                    Object.entries(fields).forEach(([name, message]) => {
+                        setFieldError(form.elements[name], message);
+                    });
                 }
             });
 
