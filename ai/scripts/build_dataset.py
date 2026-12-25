@@ -16,7 +16,9 @@ def build_from_records(records, seq_len: int = 30, expected_dim: int = 1662):
         buf = SequenceBuffer(length=seq_len)
         for f in frames:
             buf.append(f)
-        win = buf.window() if hasattr(buf, 'window') else list(frames)[-seq_len:]
+        win = buf.window() if hasattr(buf, 'window') else None
+        if win is None:
+            win = list(frames)[-seq_len:]
         vecs = [frame_to_vector(f, expected_dim) for f in win]
         while len(vecs) < seq_len:
             vecs.insert(0, np.zeros(expected_dim, dtype=np.float32))
