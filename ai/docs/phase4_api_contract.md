@@ -7,14 +7,14 @@ Ana dalda bulunan Flask `backend/routes/prediction.py`, `GET /api/model/status` 
 `ai.scripts.live_inference` modülü kamera veya Flask bağımlılığı olmadan içe aktarılabilir. Yetkili yerel paket uygulamanın özel yapılandırmasından okunur ve model işlem başına bir kez yüklenir:
 
 ```python
-from ai.scripts.live_inference import read_package, load_engine
+from ai.scripts.live_inference import read_package, load_preferred_engine
 
 package = read_package(private_model_bundle_path)
-engine = load_engine(package)  # Başlangıçta bir kez; gerçek warm-up dahildir.
+engine = load_preferred_engine(package)  # Graph tercihli, başlangıçta eager geri dönüşü.
 prediction = engine.predict_payload(payload)
 ```
 
-Model hazır değilse durum API'si `ready: false` döndürmeye devam eder; model yüklenmedikçe tahmin üretilmez. Uygulama hata ayrıntılarını istemciye sızdırmamalıdır. Model ağırlığı, arşiv ve sunucu özel yolu herkese açık GitHub'a eklenmez.
+Gerçek model hazır olduğunda durum API'si `execution_mode` (graph/eager) ve `fallback_from` (null veya graph) alanlarını da döndürür. Model hazır değilse durum API'si `ready: false` döndürmeye devam eder; model yüklenmedikçe tahmin üretilmez. Uygulama hata ayrıntılarını istemciye sızdırmamalıdır. Model ağırlığı, arşiv ve sunucu özel yolu herkese açık GitHub'a eklenmez.
 
 ## API talebi (entegrasyon dalında uygulanmış)
 

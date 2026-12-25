@@ -14,7 +14,7 @@ import numpy as np
 
 from ai.scripts.live_inference import (
     CaptureBuffer, CLASS_IDS, LABELS, LANDMARK_ORDER, MAX_FRAMES, MODEL_NAME,
-    PackageError, RecognitionEngine, SCHEMA, read_package,
+    PackageError, RecognitionEngine, SCHEMA, read_package, load_preferred_engine,
 )
 from ai.scripts.live_recognition import PerformanceReport, run_camera
 
@@ -42,6 +42,42 @@ class MockModel:
         self.calls += 1
         self.last = x.copy()
         return self.output
+
+
+class TestPreferredEngine(unittest.TestCase):
+    @patch("ai.scripts.live_inference.load_engine")
+    def test_graph_preferred(self, load):
+        load.return_value = SimpleNamespace(execution_mode="graph", fallback_from=None)
+        self.assertEqual(load_preferred_engine("package").execution_mode, "graph")
+        load.assert_called_once_with("package", execution_mode="graph")
+
+    @patch("ai.scripts.live_inference.load_engine")
+    def test_graph_startup_fallback(self, load):
+        load.side_effect = [RuntimeError("failed"), SimpleNamespace(execution_mode="eager")]
+        with self.assertLogs("ai.scripts.live_inference", "WARNING"):
+            engine = load_preferred_engine("package")
+        self.assertEqual(engine.execution_mode, "eager")
+        self.assertEqual(engine.fallback_from, "graph")
+        self.assertEqual([c.kwargs["execution_mode"] for c in load.call_args_list], ["graph", "eager"])
+
+    @patch("ai.scripts.live_inference.load_engine")
+    def test_eager_override(self, load):
+        load.return_value = SimpleNamespace(execution_mode="eager")
+        self.assertEqual(load_preferred_engine("package", preferred="eager").execution_mode, "eager")
+        load.assert_called_once_with("package", execution_mode="eager")
+
+    @patch("ai.scripts.live_inference.load_engine")
+    def test_invalid_mode_rejected(self, load):
+        with self.assertRaises(ValueError):
+            load_preferred_engine("package", preferred="unknown")
+        load.assert_not_called()
+
+    @patch("ai.scripts.live_inference.load_engine")
+    def test_both_modes_fail(self, load):
+        load.side_effect = [RuntimeError("graph"), RuntimeError("eager")]
+        with self.assertLogs("ai.scripts.live_inference", "WARNING"):
+            with self.assertRaisesRegex(RuntimeError, "eager"):
+                load_preferred_engine("package")
 
 
 class TestEngine(unittest.TestCase):

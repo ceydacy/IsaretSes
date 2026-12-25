@@ -9,7 +9,7 @@ const never = () => new Promise(() => {});
 const context2d = {
     drawImage() {}, clearRect() {}, beginPath() {}, arc() {}, fill() {}
 };
-function setup({hangSend = false, hangClose = false, startFails = false} = {}) {
+function setup({hangSend = false, hangClose = false, startFails = false, modelData = {ready: true}} = {}) {
     const els = new Map(), queue = new Map(), detectors = [];
     let active = false, next = 0, stops = 0, attempts = 0;
     function element() {
@@ -46,7 +46,7 @@ function setup({hangSend = false, hangClose = false, startFails = false} = {}) {
             stop() { active = false; stops++; },
             isActive() { return active; }
         },
-        ApiClient: {async get() {return {data: {ready: true}, message: "Hazır"};}},
+        ApiClient: {async get() {return {data: modelData, message: "Hazır"};}},
         addEventListener() {}
     };
     const document = {
@@ -118,4 +118,14 @@ test("camera error and stalled detector close allow retry", async () => {
     await a.frame();
     assert.equal(a.$("captureBtn").disabled, false);
     await a.click("stopCameraBtn");
+});
+
+test("shows actual graph or eager execution mode", async () => {
+    const graph = setup({modelData: {ready: true, execution_mode: "graph"}});
+    const eager = setup({modelData: {ready: true, execution_mode: "eager", fallback_from: "graph"}});
+    const legacy = setup();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(graph.$("modelConnectionStatus").textContent, "Hazır (grafik)");
+    assert.equal(eager.$("modelConnectionStatus").textContent, "Hazır (eager)");
+    assert.equal(legacy.$("modelConnectionStatus").textContent, "Hazır");
 });

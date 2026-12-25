@@ -9,6 +9,7 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 import io
 import json
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Lock
@@ -260,7 +261,7 @@ def load_engine(package: ModelPackage, *, execution_mode: str = "eager") -> Reco
 
     if execution_mode == "graph":
         # Fixed batch/sequence shape avoids retracing. No training, weight changes,
-        # conversion, XLA or quantization. Eager remains the deployed default.
+        # conversion, XLA or quantization.
         predict_fn = tf.function(
             predict_fn,
             input_signature=[tf.TensorSpec((1, SEQUENCE_LENGTH, FEATURE_SIZE), tf.float32)],
@@ -268,6 +269,26 @@ def load_engine(package: ModelPackage, *, execution_mode: str = "eager") -> Reco
         )
     engine = RecognitionEngine(predict_fn, package.threshold)
     engine.warm_up()
+    engine.execution_mode = execution_mode
+    engine.fallback_from = None
+    return engine
+
+
+def load_preferred_engine(package: ModelPackage, *, preferred: str = "graph") -> RecognitionEngine:
+    """Canlı kullanım için graph tercih edilir; başlangıçta başarısızsa eager denenir."""
+    if preferred not in ("eager", "graph"):
+        raise ValueError("Çıkarım modu eager veya graph olmalıdır.")
+    if preferred == "eager":
+        return load_engine(package, execution_mode="eager")
+    try:
+        return load_engine(package, execution_mode="graph")
+    except Exception as exc:
+        # Do not log personal paths, input landmarks or predictions.
+        logging.getLogger(__name__).warning(
+            "Graph başlangıç kontrolü başarısız (%s); eager deneniyor.", type(exc).__name__
+        )
+    engine = load_engine(package, execution_mode="eager")
+    engine.fallback_from = "graph"
     return engine
 
 

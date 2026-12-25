@@ -62,6 +62,23 @@ Ceyda'nın gerçek terminal çıktısında 60 deneme tamamlandı. [Sonuç özeti
 python -m ai.scripts.benchmark_performance --bundle "%USERPROFILE%\Downloads\results_v2_20261225_161807_paket.zip" --execution-mode graph
 ```
 
-Grafik modu TensorFlow sabit giriş imzası ile çalışır. Keras öğrenme/eğitim modu kullanılmaz, model ağırlığı yeniden eğitilmez. Eager ile 11 farklı sentetik kare grubunda (varsayılan kare grupları dahil) tüm olasılık değerleri belirtilen toleransla, sınıf indeksi ve güven eşiği kararı eşleşmezse deney durur. Bu kontrol gerçek TİD doğruluk eşdeğerliği değildir; grafik modunda saha testi gereklidir. Model yükleme/ilk izleme maliyeti ana ölçüm dışında ayrı kayıt edilir. Varsayılan canlı uygulama halen eager; başarılı gerçek karşılaştırma ve saha kontrolünden sonra değişiklik değerlendirilir.
+Grafik modu TensorFlow sabit giriş imzası ile çalışır. Keras öğrenme/eğitim modu kullanılmaz, model ağırlığı yeniden eğitilmez. Eager ile 11 farklı sentetik örnekte (varsayılan kare grupları dahil) tüm olasılık değerleri belirtilen toleransla, sınıf indeksi ve güven eşiği kararı eşleşmezse deney durur. Bu kontrol gerçek TİD doğruluk eşdeğerliği değildir; grafik modunda saha testi gereklidir. Model yükleme/ilk izleme maliyeti ana ölçüm dışında ayrı kayıt edilir. İkinci gerçek karşılaştırma başarılı oldu; canlı uygulamada graph başlangıç tercihi yapıldı. Saha testi aşağıdaki adımlarla ayrıca yapılır.
 
 İki yeni sentetik eşdeğerlik testinin eklenmesiyle benchmark araç testleri 7/7 başarılı; geliştirme ortamındaki birleşik Python koşusunda 35 test, 31 başarılı ve 4 Flask bağımlılığı nedeniyle atlandı. Gerçek graph çalışma süresi bu ortamda TensorFlow olmadığı için ölçülmedi.
+
+## Grafik modu sonucu ve canlıya alınması
+
+25.12.2026: Ceyda'nın terminalinde gerçek paket ile 11/11 sentetik eşdeğerlik denetimi başarılı; en büyük olasılık farkı 0. Her modda 60 gerçek model/sentetik girdi denemesi: model ortalaması 235,18 → 3,63 ms (yaklaşık 64,85×); yerel API ortalaması 253,41 → 20,58 ms (yaklaşık 12,31×). Grafik yerel API maksimumu 158,85 ms. [İki moda ait kaynak ve özet CSV'ler](../results/performance_2026-12-25/README.md).
+
+Web servisi ve masaüstü kamera için başlangıç tercihi graph. Başlangıçta grafik yükleme/ısınması başarısız olursa eager denenir; iki mod da başarısızsa model hazır değildir, sahte tahmin yoktur. Çalışma anındaki çıkarım hatasında otomatik tahmin uydurulmaz. Web model-durum API'sinde ve terminalde gerçek mod görünür. Eski mod için web ve masaüstü komutuna `--execution-mode eager` eklenebilir; tam Flask uygulamasında `MODEL_EXECUTION_MODE=eager` kullanılır. Benchmark varsayılanı karşılaştırmayı tekrarlayabilmek için eager olarak korunur.
+
+Güncellenmiş koddan sonra Windows'ta:
+
+```cmd
+python -m unittest ai.scripts.test_live_inference ai.scripts.test_web_model_service ai.scripts.test_benchmark_performance -v
+python -m ai.scripts.web_demo --bundle "%USERPROFILE%\Downloads\results_v2_20261225_161807_paket.zip"
+```
+
+Terminalde `Çıkarım modu: graph`, tarayıcıda `Hazır (grafik)` görülmeli. Önce ayrı ısınma denemeleri, ardından 10 gerçek istek-sonuç süre ölçümü yapılır; fiziksel işaret bitimi ile metin/ses çıkışını aynı ölçüm sanmayın. Başlangıçta eager'a dönülürse bu durum ayrıca kaydedilir. Kullanıcı test verileri ve ham kamera kayıtları depoya eklenmez.
+
+Güncelleme geliştirme testleri: 42 Python testinin 38'i başarılı, 4'ü Flask/Flask-WTF eksikliği nedeniyle atlandı; gerçek grafik çıkarımı Ceyda'nın yukarıdaki terminal deneyinde ölçülmüştür. Yeni canlı uygulama ve Windows'taki kalan testler yeniden çalıştırılmalıdır.

@@ -119,3 +119,7 @@ Faz 3'teki %88,71 / 0,8896 skorları kontrollü kişi bağımsız veri seti üze
 ### 25.12.2026 kısmi saha kaydı
 
 Kullanıcı Nerede, Hayır, Özür dilemek, Sen ve Nasıl etiketlerinin göründüğünü bildirdi. TİD uzmanı ile doğrulama, deneme sayıları, doğru/yanlış oranı ve gecikme henüz ölçülmedi; bu bildirim bir doğruluk testi değildir.
+
+## Faz 6 çıkarım optimizasyonu
+
+25.12.2026 gerçek model/sentetik benchmark karşılaştırması sonrası bu kamera komutu başlangıçta graph seçer; başlangıç başarısızsa eager denenir. `--execution-mode eager` ile eski mod açıkça istenebilir. Terminal gerçek modu gösterir. [Ölçümler ve sınırlar](../results/performance_2026-12-25/README.md). Canlı kamera testi yeni modla tekrar yapılmalıdır.

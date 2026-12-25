@@ -196,7 +196,7 @@ Faz 5 entegrasyon dalı, yerel v2 model paketiyle gerçek tahmin yapar. Model ta
 
 | Metot | Adres | Yanıt |
 |---|---|---|
-| GET | `/api/model/status` | **200** `data.ready`; model hazırsa eşik ve sınıf sayısı |
+| GET | `/api/model/status` | **200** `data.ready`; model hazırsa eşik, sınıf sayısı, gerçek `execution_mode` (graph/eager), `fallback_from` (null veya graph) |
 | POST | `/api/predict` | **200** gerçek tahmin veya belirsizlik; **400** INVALID_LANDMARKS; **503** MODEL_NOT_READY veya MODEL_ERROR |
 
 İstek JSON gövdesi yalnız `keypoints` (N × 75 × 2/3) ve `confidences` (N × 75) alanlarıdır. En çok 180 kare, 1 MB istek sınırı, güven 0–1. Kabul edilen tahminin `data.word` alanı Türkçe etikettir; belirsizde null. [Ayrıntılı sözleşme](../ai/docs/phase4_api_contract.md), [çalıştırma ve kabul](../ai/docs/phase5_web_integration.md). Postman'deki hazır-değil senaryosu model tanımsızken geçerlidir.
@@ -252,4 +252,3 @@ paylaşmayın. İstekleri sırayla çalıştırın.
 | 429 | `TOO_MANY_REQUESTS` |
 | 500 | `INTERNAL_ERROR` |
 | 503 | `DATABASE_UNAVAILABLE`, `MODEL_NOT_READY`, `MODEL_ERROR`, `SERVICE_UNAVAILABLE` |
-

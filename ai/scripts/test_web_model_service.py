@@ -1,5 +1,6 @@
 """Model-service and Flask contract tests. No model, camera or MySQL required."""
 import unittest
+from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
 
 from .web_model_service import ModelService, ModelUnavailable
@@ -43,6 +44,24 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         with self.assertRaises(ModelUnavailable):
             service.predict({})
+
+    def test_status_reports_actual_mode(self):
+        engine = FakeEngine()
+        engine.execution_mode, engine.fallback_from = "eager", "graph"
+        service = ModelService("bundle", lambda _: engine)
+        status = service.status()
+        self.assertEqual(status["execution_mode"], "eager")
+        self.assertEqual(status["fallback_from"], "graph")
+
+    @patch("ai.scripts.live_inference.read_package", return_value="package")
+    @patch("ai.scripts.live_inference.load_preferred_engine")
+    def test_service_default_and_override(self, load, read):
+        load.return_value = FakeEngine()
+        with patch.dict("os.environ", {"MODEL_EXECUTION_MODE": "graph"}):
+            self.assertTrue(ModelService("bundle").status()["ready"])
+            load.assert_called_with("package", preferred="graph")
+            self.assertTrue(ModelService("bundle", execution_mode="eager").status()["ready"])
+            load.assert_called_with("package", preferred="eager")
 
     def test_payload_forwarding(self):
         service = ModelService("test.zip", lambda _: FakeEngine())

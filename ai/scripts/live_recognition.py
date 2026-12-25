@@ -16,7 +16,7 @@ import numpy as np
 
 from ai.scripts.live_inference import (
     CaptureBuffer, MAX_FRAMES, MIN_FRAMES, PackageError, RecognitionEngine,
-    load_engine, read_package, trackable_frames,
+    load_preferred_engine, read_package, trackable_frames,
 )
 from ai.scripts.openhands_features import encode_mediapipe_frame
 
@@ -283,6 +283,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", required=True, help="V2 Colab ZIP paketi veya açılmış klasörü.")
     parser.add_argument("--camera", type=int, default=0)
+    parser.add_argument("--execution-mode", choices=("graph", "eager"), default="graph",
+                        help="Graph (varsayılan); gerekirse eager geri dönüşü.")
     parser.add_argument("--complexity", type=int, choices=(0, 1, 2), default=1,
                         help="MediaPipe model complexity; 2, OpenHands çıkarım kodundaki değerdir.")
     modes = parser.add_mutually_exclusive_group()
@@ -300,7 +302,10 @@ def main(argv=None):
         if args.inspect:
             print("Dosya/şema kontrolü başarılı. Model henüz çalıştırılmadı.")
             return
-        engine = load_engine(package)
+        engine = load_preferred_engine(package, preferred=args.execution_mode)
+        print("Çıkarım modu:", engine.execution_mode)
+        if engine.fallback_from:
+            print("Graph başlangıcı başarısız; eager geri dönüşü etkin.")
         print("Model yükleme ve gerçek sentetik girdi kontrolü başarılı.")
         if args.check:
             print("Bu kontrol gerçek işaret doğruluğu testi değildir.")

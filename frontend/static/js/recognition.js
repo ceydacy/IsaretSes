@@ -266,7 +266,10 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const {data, message} = await window.ApiClient.get("/api/model/status", {timeoutMs: 120000});
             modelReady = Boolean(data.ready);
-            $("modelConnectionStatus").textContent = modelReady ? "Hazır" : "Hazır değil";
+            const mode = data.execution_mode === "graph" ? "grafik" :
+                data.execution_mode === "eager" ? "eager" : "";
+            $("modelConnectionStatus").textContent = modelReady ?
+                ("Hazır" + (mode ? " (" + mode + ")" : "")) : "Hazır değil";
             $("demoDataBadge").textContent = message;
             show($("demoDataBadge"), !modelReady);
         } catch (_) {

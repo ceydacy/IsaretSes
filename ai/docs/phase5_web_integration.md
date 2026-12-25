@@ -126,3 +126,7 @@ Ceyda'nın paylaştığı yerel tarayıcı ekranında kamera izni Verildi, model
 | Beklenen gerçek TİD işareti | Doğrulanmamış |
 
 Bu bir gerçek web işlevsellik denemesidir; etiket doğruluğu TİD uzmanı tarafından doğrulanmadı. %81,4 tek tahminin model skorudur, doğruluk değildir. 684 ms tek denemenin tarayıcı istek-sonuç süresidir, işaret bitiminden ses çıkışına kadar tam gecikme değildir; 500 ms hedefinin altında da değildir. Daha çok ölçüm ve uygun gecikme testi [Faz 6 planında](phase6_system_testing.md) yer alır. Ceyda'nın temel Faz 5 web entegrasyonu tamamlanmış kabul edilmiştir; tüm projenin tamamlandığı anlamına gelmez.
+
+## Faz 6 performans güncellemesi
+
+Grafik modu 25.12.2026 tarihli gerçek sentetik benchmark ile karşılaştırıldı. Web uygulaması şimdi graph modunu tercih eder; yalnız başlangıçta yükleme/ısınma başarısız olursa eager denenir. Terminalde ve model durumunda gerçek mod görünür. Yerel demo için `--execution-mode eager`, tam Flask uygulaması için `set "MODEL_EXECUTION_MODE=eager"` ile açık geri dönüş yapılabilir. Varsayılanı kullanmak için değişkeni kaldırın veya graph seçin. [Karşılaştırma kanıtı](../results/performance_2026-12-25/README.md). Yeni sürümün gerçek tarayıcı ölçümü henüz bekliyor.

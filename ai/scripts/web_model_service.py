@@ -2,10 +2,11 @@
 import os
 from threading import Lock
 
-def _load(path):
+def _load(path, execution_mode=None):
     # Keep the backend usable without TensorFlow or NumPy when no model is set.
-    from .live_inference import read_package, load_engine
-    return load_engine(read_package(path))
+    from .live_inference import read_package, load_preferred_engine
+    preferred = execution_mode if execution_mode is not None else os.getenv("MODEL_EXECUTION_MODE", "graph")
+    return load_preferred_engine(read_package(path), preferred=preferred.strip().lower())
 
 
 class ModelUnavailable(RuntimeError):
@@ -13,9 +14,9 @@ class ModelUnavailable(RuntimeError):
 
 
 class ModelService:
-    def __init__(self, bundle=None, loader=None):
+    def __init__(self, bundle=None, loader=None, execution_mode=None):
         self.bundle = bundle
-        self.loader = loader or _load
+        self.loader = loader or (lambda path: _load(path, execution_mode))
         self._engine = None
         self._attempted = False
         self._lock = Lock()
@@ -39,14 +40,18 @@ class ModelService:
             engine = self.engine()
         except ModelUnavailable:
             return {"ready": False}
-        return {"ready": True, "threshold": engine.threshold, "classes": 15,
+        data = {"ready": True, "threshold": engine.threshold, "classes": 15,
                 "min_frames": 10, "max_frames": 180}
+        if getattr(engine, "execution_mode", None) in ("graph", "eager"):
+            data["execution_mode"] = engine.execution_mode
+            data["fallback_from"] = getattr(engine, "fallback_from", None)
+        return data
 
     def predict(self, payload):
         return self.engine().predict_payload(payload)
 
 
-def init_prediction(app, bundle=None):
+def init_prediction(app, bundle=None, execution_mode=None):
     if bundle is None and not app.testing:
         bundle = os.getenv("MODEL_BUNDLE")
-    app.extensions["isaretses_model"] = ModelService(bundle)
+    app.extensions["isaretses_model"] = ModelService(bundle, execution_mode=execution_mode)
