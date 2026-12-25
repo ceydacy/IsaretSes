@@ -44,7 +44,7 @@ def upgrade():
     op.create_table('users',
     sa.Column('id', mysql.INTEGER(unsigned=True), autoincrement=True, nullable=False),
     sa.Column('full_name', sa.String(length=100), nullable=False),
-    sa.Column('email', sa.String(length=254, collation='utf8mb4_0900_ai_ci'), nullable=False),
+    sa.Column('email', sa.String(length=254, collation='utf8mb4_unicode_ci'), nullable=False),
     sa.Column('password_hash', sa.String(length=255), nullable=False),
     sa.Column('role', sa.Enum('user', 'admin', name='user_role'), server_default='user', nullable=False),
     sa.Column('is_active', sa.Boolean(), server_default=sa.text('true'), nullable=False),

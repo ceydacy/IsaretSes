@@ -1,6 +1,6 @@
 # Veritabanı Tasarımı
 
-MySQL 8.4 LTS, InnoDB, `utf8mb4`, `utf8mb4_tr_0900_ai_ci` (Türkçe sıralama).
+MySQL 8.4 LTS, InnoDB, `utf8mb4`, `utf8mb4_turkish_ci` (Türkçe sıralama).
 Tarihler UTC olarak saklanır.
 
 ```mermaid

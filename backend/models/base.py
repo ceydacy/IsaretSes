@@ -8,10 +8,11 @@ from backend.extensions import db
 UnsignedInt = INTEGER(unsigned=True)
 
 # Türkçe sıralama kuralları: ı/I ve i/İ doğru eşleşir, "ş" ile "s" ayrı harftir.
+# Bu karşılaştırma hem MySQL'de hem XAMPP ile gelen MariaDB'de bulunur.
 TABLE_OPTIONS = {
     "mysql_engine": "InnoDB",
     "mysql_charset": "utf8mb4",
-    "mysql_collate": "utf8mb4_tr_0900_ai_ci",
+    "mysql_collate": "utf8mb4_turkish_ci",
 }
 
 

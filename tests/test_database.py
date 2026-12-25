@@ -59,7 +59,7 @@ def test_tables_use_innodb_and_turkish_utf8mb4(session):
         "SELECT engine, table_collation FROM information_schema.tables "
         "WHERE table_schema = DATABASE() AND table_name <> 'alembic_version'"
     )).all()
-    assert set(map(tuple, rows)) == {("InnoDB", "utf8mb4_tr_0900_ai_ci")}
+    assert set(map(tuple, rows)) == {("InnoDB", "utf8mb4_turkish_ci")}
 
 
 # --- Kullanıcılar ----------------------------------------------------------

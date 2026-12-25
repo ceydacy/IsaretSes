@@ -10,7 +10,7 @@ USE isaretses_db;
 CREATE TABLE users (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   full_name     VARCHAR(100) NOT NULL,
-  email         VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
+  email         VARCHAR(254) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
   role          ENUM('user','admin') NOT NULL DEFAULT 'user',
   is_active     BOOLEAN NOT NULL DEFAULT TRUE,
@@ -18,7 +18,7 @@ CREATE TABLE users (
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_tr_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 2. Türk İşaret Dili sözlüğü.
 --    model_label: yapay zekâ modelinin sınıf etiketi; tanınmayan kelimede NULL.
@@ -42,7 +42,7 @@ CREATE TABLE signs (
   -- Tanınabilir kelimenin mutlaka bir model etiketi olmalıdır.
   CONSTRAINT ck_signs_recognizable_has_label
     CHECK (is_recognizable = 0 OR model_label IS NOT NULL)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_tr_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 3. Eğitim içerikleri. Yeni içerik taslak olarak başlar.
 CREATE TABLE lessons (
@@ -61,7 +61,7 @@ CREATE TABLE lessons (
   KEY ix_lessons_is_published (is_published),
   CONSTRAINT fk_lessons_created_by_users
     FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_tr_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 4. Mini test soruları. Ders silinirse soruları da silinir.
 CREATE TABLE questions (
@@ -83,7 +83,7 @@ CREATE TABLE questions (
     FOREIGN KEY (lesson_id) REFERENCES lessons (id) ON DELETE CASCADE,
   CONSTRAINT fk_questions_sign_id_signs
     FOREIGN KEY (sign_id) REFERENCES signs (id) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_tr_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 5. Kullanıcı test sonuçları. Puanı backend hesaplar.
 CREATE TABLE attempts (
@@ -104,7 +104,7 @@ CREATE TABLE attempts (
   CONSTRAINT ck_attempts_correct_in_range CHECK (correct_answers <= total_questions),
   CONSTRAINT ck_attempts_score_range CHECK (score BETWEEN 0 AND 100),
   CONSTRAINT ck_attempts_total_positive CHECK (total_questions > 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_tr_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 6. Gönüllülük etkinlikleri. Yeni etkinlik "planned" olarak başlar.
 CREATE TABLE events (
@@ -122,7 +122,7 @@ CREATE TABLE events (
   KEY ix_events_event_date (event_date),
   CONSTRAINT fk_events_created_by_users
     FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_tr_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 7. Geri bildirimler. user_id NULL ise geri bildirim anonimdir.
 CREATE TABLE feedback (
@@ -138,4 +138,4 @@ CREATE TABLE feedback (
   CONSTRAINT fk_feedback_user_id_users
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL,
   CONSTRAINT ck_feedback_rating_range CHECK (rating BETWEEN 1 AND 5)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_tr_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;

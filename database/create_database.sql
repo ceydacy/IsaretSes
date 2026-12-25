@@ -4,11 +4,11 @@
 -- Parolayı yazdıktan sonra bu dosyayı KAYDETMEYİN / commit'lemeyin.
 
 CREATE DATABASE IF NOT EXISTS isaretses_db
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_tr_0900_ai_ci;
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
 
 -- Otomatik testlerin kullandığı ayrı veritabanı
 CREATE DATABASE IF NOT EXISTS isaretses_test
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_tr_0900_ai_ci;
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;
 
 -- Uygulama root hesabıyla çalışmaz; yalnızca bu iki veritabanına erişir.
 CREATE USER IF NOT EXISTS 'isaretses_app'@'localhost' IDENTIFIED BY 'CHANGE_ME';

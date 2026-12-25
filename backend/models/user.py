@@ -1,3 +1,5 @@
+import hashlib
+
 from flask_login import UserMixin
 from sqlalchemy import Enum, String, true
 from sqlalchemy.orm import validates
@@ -20,7 +22,7 @@ class User(UserMixin, db.Model):
     full_name = db.Column(String(100), nullable=False)
     # Türkçe sıralamada I ve i farklı harftir; e-posta için genel kural kullanılır.
     email = db.Column(
-        String(254, collation="utf8mb4_0900_ai_ci"), nullable=False, unique=True
+        String(254, collation="utf8mb4_unicode_ci"), nullable=False, unique=True
     )
     password_hash = db.Column(String(255), nullable=False)
     role = db.Column(
@@ -46,6 +48,14 @@ class User(UserMixin, db.Model):
     def is_admin(self):
         return self.role == "admin"
 
+    def get_id(self):
+        """Oturum çerezine yazılan kimlik.
+
+        Parola özetinden bir parça içerir: parola değişince eski oturumlar kapanır.
+        """
+        fingerprint = hashlib.sha256(self.password_hash.encode()).hexdigest()[:16]
+        return f"{self.id}:{fingerprint}"
+
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 
@@ -57,7 +67,10 @@ class User(UserMixin, db.Model):
 
 
 @login_manager.user_loader
-def load_user(user_id):
+def load_user(session_id):
+    user_id = session_id.partition(":")[0]
     user = db.session.get(User, int(user_id)) if user_id.isdigit() else None
-    # Pasife alınan hesabın açık oturumu da geçersiz olur.
-    return user if user and user.is_active else None
+    # Pasife alınan veya parolası değişen hesabın açık oturumu geçersizdir.
+    if user and user.is_active and user.get_id() == session_id:
+        return user
+    return None
