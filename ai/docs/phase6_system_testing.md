@@ -56,7 +56,20 @@ Boş deneme tablosu: [live_trials_template.csv](test_templates/live_trials_templ
 
 Gerçek modeli sentetik landmark dizileriyle ölçen [otomatik performans aracı ve çalıştırma kılavuzu](phase6_performance_benchmark.md) hazırlandı. Araçta 7 otomatik test başarılı; 60 eager ve 60 graph ölçümü kullanıcı bilgisayarında tamamlandı. Yerel API benchmark'ı ve gerçek tarayıcı ölçümü ayrı kaydedilecektir.
 
-İlk gerçek yerel web denemesinde istek-sonuç süresi 684 ms görüldü. 25.12.2026 tarihinde Ceyda'nın gerçek model ile 60 sentetik yerel API ölçümü tamamlandı (maksimum 405,71 ms): [ölçüm özeti](../results/performance_2026-12-25/README.md). Grafik karşılaştırması tamamlandı: 11 sentetik eşdeğerlik örneği başarılı, yerel API ortalaması 253,41 → 20,58 ms, graph maksimumu 158,85 ms. Canlı uygulamada artık graph tercih edilir; yeni tarayıcı ve fiziksel işaret gecikmesi henüz bekliyor. İlk 684 ms tarayıcı değeri tek örnektir ve 500 ms hedefinin altında değildir. Önce model hazırken birkaç ısınma denemesi yapın (ayrı işaretleyin), ardından en az 10 gerçek işlem süresi kaydedin; ortalama, medyan ve p95'i hesaplayın. Cihaz, tarayıcı, model sürümü ve internet koşulu gibi kişisel olmayan bağlamı raporlayın. Hedef, hareket tamamlandıktan sonra çıktı gecikmesidir; arayüzde gösterilen yalnız istek-sonuç süresi olduğundan kullanıcı eylemi/işaret bitimi ile metnin ve sesin çıkışı arasındaki süreyi ayrıca uygun yöntemle ölçün. Tam ölçüm olmadan hedefe ulaşıldığını iddia etmeyin. Ölçüm varsa manuel tuşa basma ile gerçek fiziksel işaret bitiminin farklı olduğunu belirtin.
+İlk gerçek yerel web denemesinde istek-sonuç süresi 684 ms görüldü. 25.12.2026 tarihinde Ceyda'nın gerçek model ile 60 sentetik yerel API ölçümü tamamlandı (maksimum 405,71 ms): [ölçüm özeti](../results/performance_2026-12-25/README.md). Grafik karşılaştırması tamamlandı: 11 sentetik eşdeğerlik örneği başarılı, yerel API ortalaması 253,41 → 20,58 ms, graph maksimumu 158,85 ms. Canlı uygulamada artık graph tercih edilir. Yeni web sürümünde bir istek-sonuç ölçümü bildirildi; gerçek çalışma modu ve fiziksel işaret-sonuç gecikmesi ayrıca doğrulanacaktır. İlk 684 ms tarayıcı değeri tek örnektir ve 500 ms hedefinin altında değildir. Önce model hazırken birkaç ısınma denemesi yapın (ayrı işaretleyin), ardından en az 10 gerçek işlem süresi kaydedin; ortalama, medyan ve p95'i hesaplayın. Cihaz, tarayıcı, model sürümü ve internet koşulu gibi kişisel olmayan bağlamı raporlayın. Hedef, hareket tamamlandıktan sonra çıktı gecikmesidir; arayüzde gösterilen yalnız istek-sonuç süresi olduğundan kullanıcı eylemi/işaret bitimi ile metnin ve sesin çıkışı arasındaki süreyi ayrıca uygun yöntemle ölçün. Tam ölçüm olmadan hedefe ulaşıldığını iddia etmeyin. Ölçüm varsa manuel tuşa basma ile gerçek fiziksel işaret bitiminin farklı olduğunu belirtin.
+
+### Yeni web sürümünde ilk deneme (25.12.2026)
+
+Ceyda Çay tarafından bildirilen arayüz çıktısı:
+
+| Alan | Gözlem |
+|---|---|
+| Modelin gösterdiği kelime | Yemek |
+| Güven skoru | %89,7 |
+| İstek-sonuç süresi | 50 ms |
+| Deneme sayısı | 1 |
+
+Bu sonuç yeni web sürümünün tahmin ürettiğine ilişkin işlevsel gözlemdir. Beklenen gerçek işaret etiketi ve çalışma modu (graph/eager) ayrıca teyit edilmedi; güven skoru sınıflandırma doğruluğu değildir. Bu tek istek-sonuç süresi 500 ms altındadır; önceki 684 ms tek gözleminden düşüktür, fakat koşullar eşleştirilmediğinden ölçülen fark genellenebilir hızlanma olarak sunulmaz. Fiziksel işaret bitimi/ekran/ses çıkışı dahil uçtan uca hedefi ve 10 denemelik tarayıcı testi henüz doğrulanmadı. Kişisel veri veya kamera görüntüsü saklanmadı; bu kayıtta yalnız kullanıcının bildirdiği teknik sonuç yer alır.
 
 ## 4. Gönüllülük ve kullanılabilirlik
 
