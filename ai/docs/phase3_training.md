@@ -112,7 +112,7 @@ Test doğruluğunda 22,18 yüzde puan ve Macro F1'da 0,2433 mutlak artış gözl
 4. Gerçek TİD işaretleri ve negatif örneklerle canlı test; gecikmeyi işaret tamamlandıktan sonra ölç.
 5. Kullanıcı geri bildirimini ve gönüllü testlerini kurumun veri koruma sürecine uygun yürüt. İşaret görüntüsü veya kişisel koordinat depolamadan çalışmayı doğrula.
 
-Canlı test ve web bağlantısı henüz gerçekleştirilmemiştir. Bu plan gerçekleşmiş başarı olarak rapora yazılmamalıdır.
+Faz 4 canlı kamera prototipi kodu hazırlanmış ve 20 sentetik/şema testi geçmiştir. Gerçek Keras yükleme ve canlı kamera kabul testi bekliyor. [Faz 4 gerçekleştirim ve kabul kılavuzu](phase4_live_recognition.md). Web bağlantısı Faz 5 için hazırlanmış [API sözleşmesi](phase4_api_contract.md) ile ilerleyecektir; henüz gerçekleştirilmemiştir.
 
 ## Kaynaklar
 
@@ -120,3 +120,4 @@ Canlı test ve web bağlantısı henüz gerçekleştirilmemiştir. Bu plan gerç
 - [OpenHands Zenodo kaydı, v7](https://doi.org/10.5281/zenodo.6674324)
 - [OpenHands, ACL 2022](https://aclanthology.org/2022.acl-long.150/)
 - [Etiket dosyalarının kaynak URL ve SHA-256 kayıtları](../results/baseline_2026-12-25/label_sources.json)
+

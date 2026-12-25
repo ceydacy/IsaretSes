@@ -265,3 +265,6 @@ AUTSL.zip
 AUTSL.part
 isaretses_model_results.zip
 results_v2_*_paket.zip
+
+# Yetkili yerel model paketleri ve kişisel çalışma çıktıları
+ai/models/local/

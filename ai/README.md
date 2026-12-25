@@ -13,7 +13,7 @@
 | 2 | Gerçek TİD etiketleri, envanter ve ön işleme | OpenHands AUTSL: 36.302 örnek, 43 kişi; 15 sınıfta 2.401 örnek işlendi. [Eğitim notebook'u](notebooks/03_IsaretSes_OpenHands_AUTSL.ipynb). |
 | 3 | İlk LSTM modeli | 19 epoch eğitim tamamlandı; kişi bağımsız test doğruluğu %66,53, Macro F1 0,6463. [Deney raporu](docs/phase3_training.md), [ölçümler](results/baseline_2026-12-25/metrics.json). |
 | 3 (iyileştirme) | CNN + BiLSTM, eğitim verisi artırma ve doğrulamaya göre model seçimi | Eğitim tamamlandı; %88,71 test doğruluğu, 0,8896 Macro F1; iki hedef karşılandı. [İyileştirme betiği](scripts/colab_improve_autsl.py), [gerçek v2 sonuçları](results/improved_2026-12-25/README.md). |
-| 4 | Canlı kamera tahmini ve web entegrasyonu | Çevrimdışı test tamamlandı. Canlı tahmin, güven eşiği, gerçek kamera koşulları ve gecikme testi henüz yapılmadı. [Entegrasyon planı](docs/phase3_training.md#faz-4-entegrasyon-planı). |
+| 4 | Canlı kamera tahmini ve web entegrasyonu | Yerel kamera tahmin prototipi, ortak çıkarım motoru, 20/20 sentetik test ve gerçek v2 paket denetimi hazır. Gerçek Keras yükleme ve kamera kabul testi bekliyor. [Faz 4 kılavuzu](docs/phase4_live_recognition.md), [Faz 5 API sözleşmesi](docs/phase4_api_contract.md). |
 | 5–7 | Entegrasyon kabulü, gönüllü testleri, rapor/sunum | Plan aşamasında; gerçekleştirilmemiş çalışmalar sonuç olarak gösterilmez. |
 
 ## Colab kullanımı
@@ -49,4 +49,9 @@ Dört sentetik 2B/3B giriş, eksik nokta ve hatalı şema testi geçti: [test ko
 
 [İlk gerçek deney: 25.12.2026](results/baseline_2026-12-25/README.md) — ölçümler, eğitim geçmişi, sınıflandırma raporu, sözlük ve model yapılandırması, grafikler ve etiket kaynakları. Sonuç dosyaları kullanıcının Colab'dan indirdiği gerçek ZIP'ten alınmıştır; sonradan uydurulmuş sonuç yoktur.
 
-[İyileştirilmiş modelin gerçek deneyi: 25.12.2026](results/improved_2026-12-25/README.md) — ikinci modelin Colab ZIP paketinden alınan sonuçlar, grafikler ve deney yapılandırması. Fazlar 2–3 tamamlanmıştır; Faz 4 canlı kamera entegrasyonu beklemektedir.
+[İyileştirilmiş modelin gerçek deneyi: 25.12.2026](results/improved_2026-12-25/README.md) — ikinci modelin Colab ZIP paketinden alınan sonuçlar, grafikler ve deney yapılandırması. Fazlar 2–3 tamamlanmıştır. Faz 4 canlı kamera kodu hazır, gerçek kamera kabulü beklemektedir.
+
+
+## Faz 4 — Yerel model çalıştırma
+
+İyileştirilmiş v2 ZIP paketini özel yerel klasörde saklayarak [kamera kılavuzundaki](docs/phase4_live_recognition.md) adımları izleyin. [Ortak çıkarım motoru](scripts/live_inference.py), [canlı kamera uygulaması](scripts/live_recognition.py) ve [otomatik testler](scripts/test_live_inference.py).
