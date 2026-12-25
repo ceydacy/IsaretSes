@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
         const { data, message } = await window.ApiClient.get("/api/model/status");
         byId("modelConnectionStatus").textContent = data.ready ? "Hazır" : "Hazır değil";
-        byId("demoDataBadge").textContent = message;
+        if (message) byId("demoDataBadge").textContent = message;
         show(byId("demoDataBadge"), !data.ready);
     } catch (error) {
         byId("modelConnectionStatus").textContent = "Bağlantı yok";
