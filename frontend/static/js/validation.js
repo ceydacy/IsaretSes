@@ -80,6 +80,12 @@
                 const nextType = input.type === "password" ? "text" : "password";
                 input.type = nextType;
                 btn.setAttribute("aria-pressed", String(nextType === "text"));
+                btn.setAttribute("aria-label", nextType === "text" ? "Parolayı gizle" : "Parolayı göster");
+                const icon = btn.querySelector("i");
+                if (icon) {
+                    icon.classList.toggle("bi-eye", nextType === "password");
+                    icon.classList.toggle("bi-eye-slash", nextType === "text");
+                }
             });
         });
     }
@@ -106,7 +112,7 @@
                         Object.fromEntries(new FormData(form).entries())
                     );
                     window.Dom.alertBox(alertEl, result.message, "success");
-                    const isAdmin = result.data.csrf_token && result.data.user.role === "admin";
+                    const isAdmin = Boolean(result?.data?.csrf_token && result?.data?.user?.role === "admin");
                     window.location.assign(isAdmin ? "/admin" : form.dataset.redirect);
                 } catch (error) {
                     button.disabled = false;
