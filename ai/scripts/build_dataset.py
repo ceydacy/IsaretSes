@@ -4,33 +4,26 @@ from pathlib import Path
 import numpy as np
 from ai.scripts.holistic_features import LandmarkFrame, SequenceBuffer
 
-def frame_to_vector(frame: LandmarkFrame) -> np.ndarray:
-    parts = []
-    for attr, expected in [('pose', 33 * 4), ('face', 468 * 3), ('left_hand', 21 * 3), ('right_hand', 21 * 3)]:
-        arr = getattr(frame, attr, None)
-        if arr is None:
-            parts.append(np.zeros(expected, dtype=np.float32))
-        else:
-            flat = np.asarray(arr, dtype=np.float32).reshape(-1)
-            if flat.size < expected:
-                flat = np.pad(flat, (0, expected - flat.size))
-            parts.append(flat[:expected])
-    return np.concatenate(parts, axis=0)
+def frame_to_vector(frame: LandmarkFrame, expected_dim: int = 1662) -> np.ndarray:
+    vec = np.asarray(getattr(frame, 'vector', []), dtype=np.float32).reshape(-1)
+    if vec.size < expected_dim:
+        vec = np.pad(vec, (0, expected_dim - vec.size))
+    return vec[:expected_dim]
 
-def build_from_records(records, seq_len: int = 30):
+def build_from_records(records, seq_len: int = 30, expected_dim: int = 1662):
     X, y = [], []
     for label_idx, frames in records:
         buf = SequenceBuffer(length=seq_len)
         for f in frames:
             buf.append(f)
         win = buf.window() if hasattr(buf, 'window') else list(frames)[-seq_len:]
-        vecs = [frame_to_vector(f) for f in win]
+        vecs = [frame_to_vector(f, expected_dim) for f in win]
         while len(vecs) < seq_len:
-            vecs.insert(0, np.zeros_like(vecs[0]) if vecs else np.zeros(1662, dtype=np.float32))
+            vecs.insert(0, np.zeros(expected_dim, dtype=np.float32))
         X.append(np.stack(vecs[-seq_len:], axis=0))
         y.append(int(label_idx))
     if not X:
-        return np.zeros((0, seq_len, 1662), dtype=np.float32), np.zeros((0,), dtype=np.int64)
+        return np.zeros((0, seq_len, expected_dim), dtype=np.float32), np.zeros((0,), dtype=np.int64)
     return np.stack(X, axis=0).astype(np.float32), np.asarray(y, dtype=np.int64)
 
 def main():
@@ -47,7 +40,7 @@ def main():
         records = []
         for i in range(args.synthetic_samples):
             cls = i % args.num_classes
-            frames = [LandmarkFrame(pose=rng.normal(cls * 0.01, 0.05, (33, 4)), left_hand=rng.normal(0, 0.05, (21, 3)), right_hand=rng.normal(0, 0.05, (21, 3))) for _ in range(args.seq_len)]
+            frames = [LandmarkFrame(vector=rng.normal(cls * 0.01, 0.05, (1662,)).astype(np.float32), pose_present=True, face_present=False, left_hand_present=True, right_hand_present=True) for _ in range(args.seq_len)]
             records.append((cls, frames))
         X, y = build_from_records(records, seq_len=args.seq_len)
         splits = np.array(['train' if i % 5 < 3 else ('val' if i % 5 == 3 else 'test') for i in range(len(y))])
