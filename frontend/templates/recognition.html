@@ -7,17 +7,16 @@
     <div class="container">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
             <div>
-                <span class="badge text-bg-warning mb-2" id="demoDataBadge">Demo Verisi · Model Entegrasyonu
-                    Bekleniyor</span>
+                <span class="badge text-bg-warning mb-2" id="demoDataBadge">Model denetleniyor</span>
                 <h1 class="h2 fw-bold mb-1" style="color: var(--is-navy);">Canlı İşaret Tanıma</h1>
                 <p class="text-secondary mb-0">
-                    Kamera üzerinden el, parmak, yüz ve üst beden hareketlerinizi algılayıp TİD kelimesini yazılı ve
+                    Kamera üzerinden el, parmak ve üst beden hareketlerinizi algılayıp desteklenen 15 TİD işaretinden birini yazılı ve
                     sesli sunar.
                 </p>
             </div>
             <div class="text-lg-end small text-secondary">
                 <div>İzin Durumu: <strong id="cameraPermissionStatus" class="text-dark">Bekleniyor</strong></div>
-                <div>Model Bağlantısı: <strong id="modelConnectionStatus" class="text-dark">Demo Modu</strong></div>
+                <div>Model Bağlantısı: <strong id="modelConnectionStatus" class="text-dark">Denetleniyor</strong></div>
             </div>
         </div>
 
@@ -33,13 +32,12 @@
                 <div class="is-card p-3 p-md-4">
                     <div class="ratio ratio-16x9 rounded-3 overflow-hidden bg-dark position-relative mb-3"
                         style="border: 2px solid var(--is-navy);">
-                        <video id="cameraVideo" class="w-100 h-100 object-fit-cover" autoplay playsinline muted
+                        <video id="cameraVideo" class="w-100 h-100 object-fit-contain" playsinline muted
                             aria-label="Canlı kamera görüntüsü"></video>
-                        <canvas id="landmarkCanvas" class="position-absolute top-0 start-0 w-100 h-100 pe-none"
-                            style="z-index: 1;" aria-hidden="true"></canvas>
+                        <canvas id="landmarkCanvas" class="position-absolute top-0 start-0 w-100 h-100 pe-none object-fit-contain"
+                            aria-hidden="true"></canvas>
                         <div id="cameraPlaceholder"
-                            class="d-flex flex-column justify-content-center align-items-center text-white p-4 text-center"
-                            style="z-index: 2;">
+                            class="d-flex flex-column justify-content-center align-items-center text-white p-4 text-center">
                             <i class="bi bi-camera-video-off fs-1 mb-2 text-info" aria-hidden="true"></i>
                             <p class="fw-semibold mb-1">Kamera şu anda kapalı</p>
                             <small class="text-light opacity-75">Başlamak için "Kamerayı Başlat" butonuna basın.</small>
@@ -53,6 +51,7 @@
                         <button type="button" id="stopCameraBtn" class="btn btn-outline-danger" disabled>
                             <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>Kamerayı Durdur
                         </button>
+                        <button type="button" id="captureBtn" class="btn btn-primary" disabled>İşareti Başlat</button>
                         <button type="button" id="clearResultBtn" class="btn btn-outline-secondary ms-auto">
                             <i class="bi bi-eraser me-1" aria-hidden="true"></i>Sonucu Temizle
                         </button>
@@ -61,7 +60,7 @@
                     <div
                         class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary border-top pt-3">
                         <div>Algılama Durumu: <strong id="detectionStatus" class="text-dark">Hazır</strong></div>
-                        <div>Not: Kamera kapatıldığında tüm medya akışları durdurulur.</div>
+                        <div>Yakalanan kare: <strong id="frameCount">0</strong></div>
                     </div>
                 </div>
             </div>
@@ -76,7 +75,8 @@
                         <div class="small text-secondary mb-1">Tanınan Kelime</div>
                         <div id="predictedWord" class="display-6 fw-bold" style="color: var(--is-navy);">—</div>
                         <div class="small mt-2">
-                            Güven Skoru: <strong id="confidenceScore">—</strong>
+                            Güven Skoru: <strong id="confidenceScore">—</strong><br>
+                            İstek-sonuç süresi: <strong id="predictionTime">—</strong>
                         </div>
                     </div>
 
@@ -103,13 +103,16 @@
                     <ol class="small text-secondary ps-3 mb-3 d-grid gap-1">
                         <li>İyi aydınlatılmış bir ortamda kamerayı başlatın.</li>
                         <li>Ellerinizi ve üst bedeninizi kadraj içinde tutun.</li>
-                        <li>İşaret tamamlandığında sonucu yazılı okuyun veya seslendirin.</li>
+                        <li>Model ve kamera hazır olduğunda İşareti Başlat düğmesine basın. Tek işareti tamamlayın ve İşareti Bitir düğmesine basın.</li>
+                        <li>Sonucu okuyun veya seslendirin. Düşük güvenli tahminlerde kelime gösterilmez.</li>
                     </ol>
 
+                    <h3 class="h6 fw-bold mb-2">Desteklenen işaretler</h3>
+                    <p class="small text-secondary">Selam, Hoşça kal, Teşekkür, Özür dilemek, Evet, Hayır, Tamam, Yardım, Nasıl, Nerede, Ben, Sen, Yemek, İçmek, Tuvalet.</p>
                     <h3 class="h6 fw-bold mb-1" id="privacy" style="color: var(--is-navy);">Gizlilik Bilgilendirmesi
                     </h3>
                     <p class="small text-secondary mb-0">
-                        Normal kullanım sırasında ham kamera görüntüleri kaydedilmez veya sunucuya gönderilmez.
+                        Normal kullanımda ham kamera görüntüleri kaydedilmez veya sunucuya gönderilmez. Modelin çalışması için yalnızca vücut ve el koordinatları sunucuya iletilir; kalıcı olarak saklanmaz. MediaPipe çalışma dosyaları CDN üzerinden indirilir. Bu prototip sağlık/acil durum ve profesyonel tercüman yerine kullanım için uygun değildir.
                     </p>
                 </div>
             </div>
@@ -121,5 +124,6 @@
 {% block extra_scripts %}
 <script src="{{ url_for('static', filename='js/camera.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/speech.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/landmarks.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/recognition.js') }}" defer></script>
 {% endblock %}

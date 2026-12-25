@@ -1,226 +1,283 @@
-/* İşaretSes Canlı Tanıma Modülü (Faz 4 — AI Entegrasyon Altyapısı)
-   Model hazır olmadan uydurma tahmin gösterilmez.
-   Normal kullanımda ham kamera görüntüsü kaydedilmez ve sunucuya gönderilmez;
-   yalnızca koordinat dizileri (landmarks) /api/predict uç noktasına iletilir. */
-document.addEventListener("DOMContentLoaded", async () => {
-    const { show, alertBox } = window.Dom;
-    const byId = (id) => document.getElementById(id);
-
-    const CONFIDENCE_THRESHOLD = 0.65;
-    const SPEAK_COOLDOWN_MS = 2500;
-
-    const video = byId("cameraVideo");
-    const startBtn = byId("startCameraBtn");
-    const stopBtn = byId("stopCameraBtn");
-    const clearBtn = byId("clearResultBtn");
-    const speakBtn = byId("speakResultBtn");
-    const autoSpeakSwitch = byId("autoSpeakSwitch");
-    const wordEl = byId("predictedWord");
-    const confidenceEl = byId("confidenceScore");
-    const uncertainAlert = byId("uncertainGestureAlert");
-    const modelStatusEl = byId("modelConnectionStatus");
-    const demoBadgeEl = byId("demoDataBadge");
-    const detectionStatusEl = byId("detectionStatus");
-    const speechFallbackEl = byId("speechFallbackNote");
-
-    let modelReady = false;
-    let inFlight = false;
-    let lastRecognizedWord = "";
-    let lastSpokenAt = 0;
-    let lastLatencyMs = null;
-
-    function setCameraUI(active) {
-        startBtn.disabled = active;
-        stopBtn.disabled = !active;
-        show(byId("cameraPlaceholder"), !active);
-        if (detectionStatusEl) {
-            detectionStatusEl.textContent = active
-                ? (modelReady ? "Kamera açık · Algılamaya hazır" : "Kamera açık · Model bekleniyor")
-                : "Hazır";
-        }
+/* Real isolated sign recognition, using the same landmark order as training. */
+document.addEventListener("DOMContentLoaded", () => {
+    const {show, alertBox} = window.Dom;
+    const $ = id => document.getElementById(id);
+    const video = $("cameraVideo"), canvas = $("landmarkCanvas");
+    const start = $("startCameraBtn"), stop = $("stopCameraBtn"), button = $("captureBtn");
+    const capture = new window.LandmarkService.CaptureBuffer();
+    // Only static MediaPipe resources are downloaded. Frames are processed in the browser.
+    const cdn = "https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/";
+    let modelReady = false, session = null, starting = false, closing = false;
+    let revision = 0, pending = false, timer = null, accepted = null;
+    let scriptPromise = null;
+    const status = message => { $("detectionStatus").textContent = message; };
+    const warn = message => alertBox($("uncertainGestureAlert"), message, "warning");
+    const fail = message => alertBox($("cameraErrorAlert"), message);
+    const frames = () => { $("frameCount").textContent = capture.keypoints.length; };
+    const clearTimer = () => { if (timer) clearTimeout(timer); timer = null; };
+    function update() {
+        start.disabled = Boolean(session || starting || closing);
+        stop.disabled = !session;
+        button.disabled = !modelReady || !session?.ready || pending;
+        button.textContent = capture.active ? "İşareti Bitir" : "İşareti Başlat";
+        show($("cameraPlaceholder"), !session);
     }
-
-    function setModelState(ready, message) {
-        modelReady = Boolean(ready);
-        if (modelStatusEl) {
-            modelStatusEl.textContent = modelReady ? "Hazır" : "Hazır değil";
-        }
-        if (demoBadgeEl) {
-            if (message) demoBadgeEl.textContent = message;
-            show(demoBadgeEl, !modelReady);
-        }
+    function cancelCapture() {
+        revision++;
+        pending = false;
+        clearTimer();
+        capture.reset();
+        frames();
+        update();
     }
-
-    function formatConfidence(value) {
-        if (typeof value !== "number" || Number.isNaN(value)) return "—";
-        const pct = value <= 1 ? value * 100 : value;
-        return `%${Math.round(pct)}`;
+    function clearResult() {
+        accepted = null;
+        $("predictedWord").textContent = "—";
+        $("confidenceScore").textContent = "—";
+        $("predictionTime").textContent = "—";
+        $("speakResultBtn").disabled = true;
+        warn("");
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
-
-    function speakText(text) {
-        const clean = String(text || "").trim();
-        if (!clean || clean === "—" || clean === "Algılanamadı") return false;
-        return window.SpeechService.speak(clean, {
-            onFallback: () => show(speechFallbackEl, true)
+    function speak() {
+        if (!accepted) return;
+        if (!window.SpeechService.pickTurkishVoice()) {
+            show($("speechFallbackNote"), true);
+            return;
+        }
+        show($("speechFallbackNote"), false);
+        window.SpeechService.speak(accepted, {onFallback: () => show($("speechFallbackNote"), true)});
+    }
+    function loadHolistic() {
+        if (window.Holistic) return Promise.resolve();
+        if (!scriptPromise) scriptPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = cdn + "holistic.js";
+            const timeout = setTimeout(() => {
+                script.remove();
+                reject(new Error("MediaPipe indirme zaman aşımı."));
+            }, 30000);
+            script.onload = () => {
+                clearTimeout(timeout);
+                window.Holistic ? resolve() : reject(new Error("MediaPipe yüklenemedi."));
+            };
+            script.onerror = () => { clearTimeout(timeout); script.remove(); reject(new Error("MediaPipe indirilemedi.")); };
+            document.head.append(script);
+        }).catch(error => { scriptPromise = null; throw error; });
+        return scriptPromise;
+    }
+    function draw(frame) {
+        if (!video.videoWidth) return;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame.keypoints.forEach(([x, y], i) => {
+            if (frame.confidences[i] < 0.5) return;
+            ctx.fillStyle = i < 33 ? "#62d4f0" : "#f9d45c";
+            ctx.beginPath();
+            ctx.arc(x * canvas.width, y * canvas.height, 3, 0, Math.PI * 2);
+            ctx.fill();
         });
     }
-
-    function clearResult() {
-        lastRecognizedWord = "";
-        lastLatencyMs = null;
-        wordEl.textContent = "—";
-        confidenceEl.textContent = "—";
-        speakBtn.disabled = true;
-        show(uncertainAlert, false);
-        if (window.speechSynthesis) {
-            window.speechSynthesis.cancel();
-        }
-        if (detectionStatusEl) {
-            detectionStatusEl.textContent = window.CameraService.isActive() ? "Kamera açık" : "Hazır";
-        }
+    // Shutdown must not hold the UI hostage to a stalled MediaPipe/WASM promise.
+    // This does not cancel a Promise; late callbacks are ignored by session identity.
+    function within(promise, maxMs, signal) {
+        let timeout, abort;
+        return Promise.race([
+            Promise.resolve(promise),
+            new Promise((_, reject) => {
+                abort = () => reject(new Error("Kamera durduruldu."));
+                timeout = setTimeout(() => reject(new Error("MediaPipe zaman aşımı.")), maxMs);
+                if (signal?.aborted) abort();
+                else signal?.addEventListener("abort", abort, {once: true});
+            })
+        ]).finally(() => {
+            clearTimeout(timeout);
+            signal?.removeEventListener("abort", abort);
+        });
     }
-
-    /* Gerçek model yanıtını ({ word | label, confidence, status }) ekrana yansıtır.
-       Aynı kelimenin art arda tekrarını ve seslendirme spam'ini önler. */
-    function applyPrediction(payload, latencyMs = null) {
-        const label = String(payload?.word || payload?.label || "").trim();
-        const confidence = typeof payload?.confidence === "number" ? payload.confidence : null;
-        const normalizedConfidence = confidence === null ? null : (confidence > 1 ? confidence / 100 : confidence);
-        const status = payload?.status || (label ? "recognized" : "uncertain");
-
-        const recognized =
-            status === "recognized" &&
-            label.length > 0 &&
-            (normalizedConfidence === null || normalizedConfidence >= CONFIDENCE_THRESHOLD);
-
-        if (typeof latencyMs === "number") {
-            lastLatencyMs = Math.round(latencyMs);
-        }
-
-        if (!recognized) {
-            wordEl.textContent = "Algılanamadı";
-            confidenceEl.textContent = formatConfidence(normalizedConfidence);
-            speakBtn.disabled = true;
-            show(uncertainAlert, true);
-            if (detectionStatusEl) {
-                detectionStatusEl.textContent = lastLatencyMs !== null
-                    ? `Belirsiz hareket (${lastLatencyMs} ms)`
-                    : "Belirsiz hareket";
-            }
-            return { recognized: false, repeated: false };
-        }
-
-        const now = Date.now();
-        const repeated = label === lastRecognizedWord;
-
-        show(uncertainAlert, false);
-        wordEl.textContent = label;
-        confidenceEl.textContent = formatConfidence(normalizedConfidence);
-        speakBtn.disabled = false;
-
-        if (detectionStatusEl) {
-            detectionStatusEl.textContent = lastLatencyMs !== null
-                ? `Kelime tanındı (${lastLatencyMs} ms)`
-                : "Kelime tanındı";
-        }
-
-        if (autoSpeakSwitch?.checked && !repeated && (now - lastSpokenAt >= SPEAK_COOLDOWN_MS)) {
-            speakText(label);
-            lastSpokenAt = now;
-        }
-        lastRecognizedWord = label;
-
-        return { recognized: true, repeated };
+    async function releaseDetector(detector, inflight) {
+        if (!detector) return;
+        try { await within(inflight, 1000); } catch (_) {}
+        try { await within(Promise.resolve().then(() => detector.close()), 1500); } catch (_) {}
     }
-
-    /* Landmark koordinat dizisini backend /api/predict uç noktasına gönderir.
-       Model hazır değilse (503 MODEL_NOT_READY) uydurma sonuç üretmez. */
-    async function predictSequence(sequence) {
-        if (!Array.isArray(sequence) || !sequence.length) {
-            return { ok: false, reason: "empty_sequence" };
-        }
-        if (!modelReady) {
-            return { ok: false, reason: "model_not_ready" };
-        }
-        if (inFlight) {
-            return { ok: false, reason: "busy" };
-        }
-
-        inFlight = true;
-        const startedAt = performance.now();
-        if (detectionStatusEl) {
-            detectionStatusEl.textContent = "Tahmin ediliyor...";
-        }
-
+    async function endSession(message = "Kamera kapalı") {
+        const old = session;
+        if (!old && closing) return;
+        session = null; // Invalidate pending results before touching the camera.
+        closing = Boolean(old);
         try {
-            const response = await window.ApiClient.post("/api/predict", { sequence }, { timeoutMs: 5000 });
-            const elapsed = performance.now() - startedAt;
-            const data = response?.data || response;
-            const result = applyPrediction(data, elapsed);
-            return { ok: true, data, elapsed, ...result };
-        } catch (error) {
-            const errorCode = error?.payload?.error_code;
-            if (error?.status === 503 || errorCode === "MODEL_NOT_READY") {
-                setModelState(false, error.message || "Yapay zekâ modeli henüz hazır değil.");
-                if (detectionStatusEl) {
-                    detectionStatusEl.textContent = "Model hazır değil";
-                }
-                return { ok: false, reason: "model_not_ready", error };
-            }
-            alertBox(byId("cameraErrorAlert"), error.message || "Tahmin servisine bağlanılamadı.");
-            if (detectionStatusEl) {
-                detectionStatusEl.textContent = "Bağlantı hatası";
-            }
-            return { ok: false, reason: "request_error", error };
+            if (old?.raf) cancelAnimationFrame(old.raf);
+            old?.abort.abort();
+            window.CameraService.stop(); // Release the camera immediately, even if inference stalls.
+            cancelCapture();
+            clearResult();
+            canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+            status(old ? message + " — kaynaklar serbest bırakılıyor…" : message);
+            update();
+            if (old) await releaseDetector(old.detector, old.inflight);
         } finally {
-            inFlight = false;
+            // Clear the transient input snapshot; never persist camera frames.
+            if (old?.input) { old.input.width = 0; old.input.height = 0; }
+            closing = false;
+            status(message);
+            update();
         }
     }
-
-    startBtn.addEventListener("click", async () => {
-        alertBox(byId("cameraErrorAlert"), "");
-        startBtn.disabled = true;
+    async function tick(current, timestamp) {
+        if (session !== current) return;
+        if (!window.CameraService.isActive()) { await endSession("Kamera bağlantısı kesildi"); return; }
+        // Sequential sends; do not process the same video frame twice.
+        if (video.readyState >= 2 && timestamp - current.last >= 30 && video.currentTime !== current.videoTime) {
+            current.last = timestamp;
+            current.videoTime = video.currentTime;
+            try {
+                if (!video.videoWidth || !video.videoHeight) throw new Error("Kamera boyutu geçersiz.");
+                // Give MediaPipe a stable in-memory copy; stop() can detach the video
+                // while the current frame finishes without invalidating its input.
+                if (current.input.width !== video.videoWidth) current.input.width = video.videoWidth;
+                if (current.input.height !== video.videoHeight) current.input.height = video.videoHeight;
+                current.input.getContext("2d").drawImage(video, 0, 0);
+                current.inflight = Promise.resolve(current.detector.send({image: current.input}));
+                await within(current.inflight, current.ready ? 10000 : 60000, current.abort.signal);
+                current.inflight = null;
+            } catch (_) {
+                if (session === current) {
+                    await endSession("Algılama hatası");
+                    fail("MediaPipe çalıştırılamadı. İnternet ve tarayıcı uyumunu kontrol edip tekrar deneyin.");
+                }
+                return;
+            }
+        }
+        if (session === current) current.raf = requestAnimationFrame(t => tick(current, t));
+    }
+    start.addEventListener("click", async () => {
+        if (starting || session || closing) return;
+        starting = true;
+        fail("");
+        clearResult();
+        status("MediaPipe hazırlanıyor");
+        update();
+        let detector = null;
+        const attempt = ++revision;
         try {
+            await loadHolistic();
+            if (attempt !== revision) return;
+            detector = new window.Holistic({locateFile: name => cdn + name});
+            detector.setOptions({modelComplexity: 2, smoothLandmarks: true, refineFaceLandmarks: false,
+                enableSegmentation: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5, selfieMode: false});
             await window.CameraService.start(video);
-            byId("cameraPermissionStatus").textContent = "Verildi";
-            setCameraUI(true);
+            if (attempt !== revision) { window.CameraService.stop(); await releaseDetector(detector); return; }
+            const input = document.createElement("canvas");
+            const current = {detector, input, abort: new AbortController(), ready: false, last: 0, videoTime: -1, inflight: null, raf: null};
+            session = current;
+            detector.onResults(result => {
+                if (session !== current) return;
+                if (!current.ready) {
+                    current.ready = true;
+                    status("Hazır — tek işareti yakalayın");
+                    update();
+                }
+                const frame = window.LandmarkService.encode(result);
+                draw(frame);
+                if (capture.active) {
+                    const more = capture.append(frame);
+                    frames();
+                    if (!more) { cancelCapture(); warn("Kare sınırı aşıldı. Daha kısa bir işaret yakalayın."); status("Hazır"); }
+                }
+            });
+            $("cameraPermissionStatus").textContent = "Verildi";
+            status("Kamera açık — algılama hazırlanıyor");
+            current.raf = requestAnimationFrame(t => tick(current, t));
         } catch (error) {
-            byId("cameraPermissionStatus").textContent = "Kamera açılamadı";
-            alertBox(byId("cameraErrorAlert"), error.message);
-            setCameraUI(false);
+            window.CameraService.stop();
+            await releaseDetector(detector);
+            session = null;
+            $("cameraPermissionStatus").textContent = "Başlatılamadı";
+            status("Hazır");
+            fail(error.message);
+        } finally {
+            starting = false;
+            update();
         }
     });
-
-    stopBtn.addEventListener("click", () => {
-        window.CameraService.stop();
-        setCameraUI(false);
+    stop.addEventListener("click", () => endSession());
+    $("clearResultBtn").addEventListener("click", () => {
+        if (!starting) cancelCapture();
+        clearResult();
+        if (session?.ready) status("Hazır");
     });
-
-    clearBtn.addEventListener("click", clearResult);
-
-    speakBtn.addEventListener("click", () => {
-        speakText(wordEl.textContent);
-    });
-
-    window.addEventListener("pagehide", () => window.CameraService.stop());
-    window.addEventListener("beforeunload", () => window.CameraService.stop());
-
-    // MediaPipe Web / backend tahmin hattının bağlanacağı ortak arayüz
-    window.RecognitionUI = {
-        applyPrediction,
-        predictSequence,
-        clearResult,
-        isModelReady: () => modelReady,
-        getLastLatencyMs: () => lastLatencyMs
-    };
-
-    try {
-        const { data, message } = await window.ApiClient.get("/api/model/status");
-        setModelState(Boolean(data?.ready), message);
-    } catch (error) {
-        modelReady = false;
-        if (modelStatusEl) {
-            modelStatusEl.textContent = "Bağlantı yok";
+    $("speakResultBtn").addEventListener("click", speak);
+    button.addEventListener("click", async () => {
+        if (!session?.ready || !modelReady || pending) return;
+        if (!capture.active) {
+            clearResult();
+            capture.start();
+            frames();
+            status("İşaret yakalanıyor…");
+            timer = setTimeout(() => {
+                cancelCapture();
+                warn("8 saniye sınırı aşıldı. Tek bir kısa işaret deneyin.");
+                status("Hazır");
+            }, 8000);
+            update();
+            return;
         }
+        clearTimer();
+        const payload = capture.finish();
+        update();
+        if (payload.keypoints.length < 10) {
+            warn("Yeterli kare yakalanmadı. İşareti tekrar deneyin.");
+            status("Belirsiz");
+            return;
+        }
+        const requestId = ++revision;
+        pending = true;
+        update();
+        status("Tahmin hesaplanıyor…");
+        const began = performance.now();
+        try {
+            const {data} = await window.ApiClient.post("/api/predict", payload, {timeoutMs: 15000});
+            if (requestId !== revision || !session) return;
+            $("predictionTime").textContent = Math.round(performance.now() - began) + " ms";
+            $("confidenceScore").textContent = Number.isFinite(data.confidence) ?
+                "%" + (data.confidence * 100).toFixed(1).replace(".", ",") : "—";
+            if (data.status === "accepted" && typeof data.word === "string" && data.word) {
+                accepted = data.word;
+                $("predictedWord").textContent = accepted;
+                $("speakResultBtn").disabled = false;
+                status("Tahmin tamamlandı");
+                if ($("autoSpeakSwitch").checked) speak();
+            } else {
+                warn("Belirsiz: işaret veya görüntü yeterince güvenilir değil. Tekrar deneyin.");
+                status("Belirsiz");
+            }
+        } catch (error) {
+            if (requestId !== revision) return;
+            fail(error.message);
+            status("Tahmin başarısız");
+        } finally {
+            if (requestId === revision) { pending = false; update(); }
+        }
+    });
+    window.addEventListener("pagehide", () => endSession());
+    async function modelStatus() {
+        try {
+            const {data, message} = await window.ApiClient.get("/api/model/status", {timeoutMs: 120000});
+            modelReady = Boolean(data.ready);
+            const mode = data.execution_mode === "graph" ? "grafik" :
+                data.execution_mode === "eager" ? "eager" : "";
+            $("modelConnectionStatus").textContent = modelReady ?
+                ("Hazır" + (mode ? " (" + mode + ")" : "")) : "Hazır değil";
+            $("demoDataBadge").textContent = message;
+            show($("demoDataBadge"), !modelReady);
+        } catch (_) {
+            $("modelConnectionStatus").textContent = "Bağlantı yok";
+            $("demoDataBadge").textContent = "Model sunucusu yanıt vermedi.";
+        }
+        update();
     }
+    update();
+    modelStatus();
 });

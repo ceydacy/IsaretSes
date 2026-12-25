@@ -1,0 +1,34 @@
+{
+  "selected_model": "v2_conv_bilstm",
+  "selection_metric": "validation_macro_f1",
+  "validation_baseline": {
+    "accuracy": 0.7094594594594594,
+    "macro_f1": 0.7014776574754834
+  },
+  "validation_candidate": {
+    "accuracy": 0.8851351351351351,
+    "macro_f1": 0.8848626084214698
+  },
+  "test_accuracy": 0.8870967741935484,
+  "test_macro_f1": 0.8895726429859555,
+  "test_samples": 248,
+  "validation_threshold_candidate": 0.65,
+  "protocol": "AUTSL archive signer-independent split",
+  "test_interpretation": "exploratory; same test partition previously evaluated by baseline",
+  "signer_counts": {
+    "train": 31,
+    "val": 6,
+    "test": 6
+  },
+  "sample_counts": {
+    "train": 1857,
+    "val": 296,
+    "test": 248
+  },
+  "skipped": 0,
+  "accuracy_target_met": true,
+  "macro_f1_target_met": true,
+  "training_augmentation": "one mild geometric variant per original training sample; val/test unchanged",
+  "test_coverage": 0.9112903225806451,
+  "test_accepted_accuracy": 0.9292035398230089
+}

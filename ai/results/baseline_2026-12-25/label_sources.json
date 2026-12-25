@@ -1,0 +1,14 @@
+{
+  "train": {
+    "url": "https://data.chalearnlap.cvc.uab.cat/AuTSL/data/train/train_labels.csv",
+    "sha256": "13ab78789655d5ccde3a056968bc3c3433002a459d9ae383822bab5223e7b86c"
+  },
+  "val": {
+    "url": "https://datasets.sigma-sign-language.com/public/autsl/autsl_validation_labels.csv",
+    "sha256": "12e74248fb6199ad41fa58aa85b151966e6da31912ec109b790c6c6d627c773b"
+  },
+  "test": {
+    "url": "https://datasets.sigma-sign-language.com/public/autsl/autsl_test_labels.csv",
+    "sha256": "a3fe15717484beb2565fd812aba720afcccb36c43173f891ce31163af9137651"
+  }
+}
