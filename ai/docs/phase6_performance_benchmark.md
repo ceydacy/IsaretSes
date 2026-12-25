@@ -51,3 +51,17 @@ Varsayılan benzersiz klasör `ai/models/local/benchmark_...` (gitignore ile yer
 
 `python -m unittest ai.scripts.test_benchmark_performance -v`: 5/5 başarılı (sentetik/fake istemci ile şema, istatistik, ısınma, hata ve rapor güvenliği).
 Birleşik Python koşusunda 33 testten 29 başarılı, 4 Flask bağımlılığı eksikliği nedeniyle atlandı. Aynı dört Flask testi Ceyda'nın Windows ortamında önceden başarılı olarak raporlanmıştır. Gerçek model paketinin arşiv ve SHA-256 doğrulaması bu ortamda başarılı oldu; TensorFlow/Flask kurulmadığı için gerçek süre ölçümü yapılmadı. İlk gerçek benchmark için ekip bilgisayarındaki çalıştırma bekleniyor.
+
+## 25.12.2026 — Gerçek ilk ölçüm ve deneysel optimizasyon
+
+Ceyda'nın gerçek terminal çıktısında 60 deneme tamamlandı. [Sonuç özeti ve CSV](../results/performance_2026-12-25/README.md). 85 kare grubunda API ortalama 252,54 ms, model 237,67 ms; tüm grupların API maksimumu 405,71 ms. Bunlar fiziksel işaret-sonuç gecikmesi değildir.
+
+İkinci deney (mevcut model ağırlıkları korunur):
+
+```cmd
+python -m ai.scripts.benchmark_performance --bundle "%USERPROFILE%\Downloads\results_v2_20261225_161807_paket.zip" --execution-mode graph
+```
+
+Grafik modu TensorFlow sabit giriş imzası ile çalışır. Keras öğrenme/eğitim modu kullanılmaz, model ağırlığı yeniden eğitilmez. Eager ile 11 farklı sentetik kare grubunda (varsayılan kare grupları dahil) tüm olasılık değerleri belirtilen toleransla, sınıf indeksi ve güven eşiği kararı eşleşmezse deney durur. Bu kontrol gerçek TİD doğruluk eşdeğerliği değildir; grafik modunda saha testi gereklidir. Model yükleme/ilk izleme maliyeti ana ölçüm dışında ayrı kayıt edilir. Varsayılan canlı uygulama halen eager; başarılı gerçek karşılaştırma ve saha kontrolünden sonra değişiklik değerlendirilir.
+
+İki yeni sentetik eşdeğerlik testinin eklenmesiyle benchmark araç testleri 7/7 başarılı; geliştirme ortamındaki birleşik Python koşusunda 35 test, 31 başarılı ve 4 Flask bağımlılığı nedeniyle atlandı. Gerçek graph çalışma süresi bu ortamda TensorFlow olmadığı için ölçülmedi.

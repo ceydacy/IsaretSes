@@ -8,10 +8,10 @@ from unittest.mock import patch
 import numpy as np
 
 from .benchmark_performance import (
-    METRICS, benchmark_group, measure_request, obtain_csrf,
+    METRICS, benchmark_group, compare_execution_outputs, measure_request, obtain_csrf,
     summarize, summarize_rows, synthetic_landmarks, write_reports
 )
-from .live_inference import trackable_frames
+from .live_inference import RecognitionEngine, trackable_frames
 
 
 class FakeResponse:
@@ -84,6 +84,26 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             measure_request(client, "test-token",
                             {"keypoints": p.tolist(), "confidences": c.tolist()}, p, c, 30, 1)
+
+    def test_parity_accepts_matching_output(self):
+        a = np.full((1, 15), .02, dtype=np.float32)
+        a[0, 0] = .72
+        ref = RecognitionEngine(lambda _: a)
+        other = RecognitionEngine(lambda _: a.copy())
+        result = compare_execution_outputs(ref, other, [30, 85, 85])
+        self.assertEqual(result["synthetic_cases"], 2)
+        self.assertEqual(result["max_probability_abs_diff"], 0)
+        self.assertTrue(result["argmax_and_threshold_decision_equal"])
+
+    def test_parity_rejects_changed_class_or_threshold(self):
+        a = np.full((1, 15), .02, dtype=np.float32)
+        a[0, 0] = .72
+        b = np.roll(a, 1, axis=1)
+        ref = RecognitionEngine(lambda _: a)
+        with self.assertRaises(RuntimeError):
+            compare_execution_outputs(ref, RecognitionEngine(lambda _: b), [30])
+        with self.assertRaises(RuntimeError):
+            compare_execution_outputs(ref, RecognitionEngine(lambda _: a, threshold=.8), [30])
 
     def test_new_report_written_and_existing_not_overwritten(self):
         rows = benchmark_group(FakeClient(), "test-token", 30, runs=2, warmup=0)

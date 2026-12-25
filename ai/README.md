@@ -15,7 +15,7 @@
 | 3 (iyileştirme) | CNN + BiLSTM, eğitim verisi artırma ve doğrulamaya göre model seçimi | Eğitim tamamlandı; %88,71 test doğruluğu, 0,8896 Macro F1; iki hedef karşılandı. [İyileştirme betiği](scripts/colab_improve_autsl.py), [gerçek v2 sonuçları](results/improved_2026-12-25/README.md). |
 | 4 | Canlı kamera tahmini ve web entegrasyonu | Yerel kamera tahmin prototipi, ortak çıkarım motoru, 20/20 sentetik test ve gerçek v2 paket denetimi hazır. Gerçek Keras yükleme başarılı olarak bildirildi; kamera kısmi etiket üretti, sistematik kabul testi bekliyor. [Faz 4 kılavuzu](docs/phase4_live_recognition.md), [Faz 5 API sözleşmesi](docs/phase4_api_contract.md). |
 | 5 | Web model ve kamera entegrasyonu | Kod ve otomatik testler: [Faz 5 kılavuzu](docs/phase5_web_integration.md). Windows üzerinde 28/28 Python testi başarılı; 6/6 JavaScript regresyon testi başarılı. Kamera yeniden aç/kapat çalışıyor olarak bildirildi. Bir gerçek web tahmini (Hoşça kal) ve manuel Türkçe seslendirme çalıştı; Ceyda'nın temel Faz 5 görevi tamamlandı. 684 ms tek istek-sonuç ölçümü hedefin üzerinde; doğruluk ve gecikme testleri ile tam MySQL ve ekip kabulü bekliyor. |
-| 6 | Sistem ve gönüllü kullanıcı testleri | Başladı: [test planı ve boş kayıt şablonları](docs/phase6_system_testing.md). Sistematik ölçümler ve etkinlik henüz gerçekleştirilmedi. |
+| 6 | Sistem ve gönüllü kullanıcı testleri | Başladı: [test planı ve boş kayıt şablonları](docs/phase6_system_testing.md). [60 gerçek model ile sentetik yerel API performans ölçümü](results/performance_2026-12-25/README.md) tamamlandı; gerçek kamera doğruluğu, uçtan uca gecikme ve etkinlik bekliyor. |
 | 7 | Rapor ve sunum | Plan aşamasında; gerçekleştirilmemiş çalışmalar sonuç olarak gösterilmez. |
 
 ## Colab kullanımı

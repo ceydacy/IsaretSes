@@ -17,7 +17,7 @@ from time import perf_counter
 
 import numpy as np
 
-from .live_inference import MAX_FRAMES, MIN_FRAMES, SEQUENCE_LENGTH, load_engine, read_package, trackable_frames
+from .live_inference import MAX_FRAMES, MIN_FRAMES, SEQUENCE_LENGTH, _probabilities, load_engine, read_package, trackable_frames
 from .openhands_features import preprocess_openhands
 
 METRICS = ("preprocess_only_ms", "model_inference_ms", "engine_total_ms",
@@ -168,12 +168,37 @@ def write_reports(rows, metadata, destination):
     return summary
 
 
+def compare_execution_outputs(reference, candidate, frames_list):
+    """Experimental numerical parity guard, not a real TİD accuracy test."""
+    if reference.threshold != candidate.threshold:
+        raise RuntimeError("Çıkarım modlarının güven eşikleri farklı.")
+    worst = 0.0
+    cases = 0
+    for frames in sorted(set(frames_list)):
+        p, c = synthetic_landmarks(frames)
+        x = preprocess_openhands(p, c, SEQUENCE_LENGTH)[None, ...]
+        a = _probabilities(reference.predict_fn(x))
+        b = _probabilities(candidate.predict_fn(x))
+        diff = float(np.max(np.abs(a - b)))
+        worst = max(worst, diff)
+        if (not np.allclose(a, b, rtol=1e-4, atol=1e-5)
+                or int(np.argmax(a)) != int(np.argmax(b))
+                or (float(a.max()) >= reference.threshold) != (float(b.max()) >= candidate.threshold)):
+            raise RuntimeError(f"Grafik/eager sonuç eşdeğerliği geçmedi ({frames} kare, fark={diff:.8g}). Eager ayarını koruyun.")
+        cases += 1
+    return {"synthetic_cases": cases, "max_probability_abs_diff": worst,
+            "rtol": 1e-4, "atol": 1e-5, "argmax_and_threshold_decision_equal": True,
+            "limitation": "synthetic inputs only; not field accuracy equivalence"}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", required=True, type=Path)
     parser.add_argument("--runs", type=int, default=20, help="Her kare grubunda ölçülen deneme")
     parser.add_argument("--warmup", type=int, default=3, help="Her grup için ölçüm dışı ısınma")
     parser.add_argument("--frames", type=int, nargs="+", default=[30, 85, 150])
+    parser.add_argument("--execution-mode", choices=["eager", "graph"], default="eager",
+                        help="Graph: deneysel tf.function; sentetik eşdeğerlik kontrolü zorunlu")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if (not 1 <= args.runs <= 200 or not 0 <= args.warmup <= 20
@@ -188,8 +213,15 @@ def main():
         parser.exit(1, "Flask, Flask-WTF veya TensorFlow eksik; mevcut çalışan sanal ortamınızı kullanın.\n")
     start = perf_counter()
     package = read_package(args.bundle)
-    engine = load_engine(package)  # existing validated real model and warm-up; no substitute
+    engine = load_engine(package, execution_mode=args.execution_mode)
     load_ms = (perf_counter() - start) * 1000
+    parity = None
+    if args.execution_mode == "graph":
+        print("Eager ve grafik modları aynı paketle karşılaştırılıyor...", flush=True)
+        reference = load_engine(package, execution_mode="eager")
+        parity = compare_execution_outputs(reference, engine, [10, 15, 30, 45, 60, 75, 85, 100, 130, 150, 180, *args.frames])
+        del reference
+        print(f"Eşdeğerlik kontrolü: {parity['synthetic_cases']} sentetik örnek başarılı; en büyük olasılık farkı={parity['max_probability_abs_diff']:.8g}")
     app = create_demo(args.bundle)
     app.extensions["isaretses_model"] = ModelService(args.bundle, loader=lambda _: engine)
     rows = []
@@ -200,6 +232,7 @@ def main():
             raise RuntimeError("Gerçek model hazır değil.")
         print("Gerçek model doğrulandı. Kamera açılmayacak; sentetik performans deneyi.")
         print(f"Model SHA-256: {package.model_sha256}")
+        print(f"Çıkarım modu: {args.execution_mode}")
         for frames in args.frames:
             print(f"{frames} kare: {args.warmup} ısınma + {args.runs} ölçüm...", flush=True)
             rows.extend(benchmark_group(client, token, frames, args.runs, args.warmup))
@@ -208,6 +241,7 @@ def main():
     metadata = {
         "recorded_utc": stamp.isoformat(), "model_sha256": package.model_sha256,
         "model_name": "v2_conv_bilstm", "keras_saved_version": package.keras_version,
+        "execution_mode": args.execution_mode, "numerical_parity": parity,
         "tensorflow_version": tf.__version__, "python_version": platform.python_version(),
         "platform": platform.system(), "cpu_logical_count": os.cpu_count(),
         "gpu_visible_count": len(tf.config.list_physical_devices("GPU")),

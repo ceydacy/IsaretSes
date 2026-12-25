@@ -232,9 +232,12 @@ class RecognitionEngine:
         return self.predict(p, c).as_dict()
 
 
-def load_engine(package: ModelPackage) -> RecognitionEngine:
-    """Keras modelini güvenli yükleme ile bir kez aç ve gerçek şekilleri doğrula."""
+def load_engine(package: ModelPackage, *, execution_mode: str = "eager") -> RecognitionEngine:
+    """Keras modelini güvenli yükle; isteğe bağlı deneysel TF grafik çıkarımı."""
+    if execution_mode not in ("eager", "graph"):
+        raise ValueError("Çıkarım modu eager veya graph olmalıdır.")
     try:
+        import tensorflow as tf
         from tensorflow import keras
     except ImportError as exc:
         raise RuntimeError("TensorFlow bulunamadı; proje sanal ortamını etkinleştirin.") from exc
@@ -252,7 +255,18 @@ def load_engine(package: ModelPackage) -> RecognitionEngine:
         raise RuntimeError("Yüklenen modelin giriş boyutu uyuşmuyor.")
     if tuple(model.output_shape) != (None, len(LABELS)):
         raise RuntimeError("Yüklenen modelin çıkış boyutu uyuşmuyor.")
-    engine = RecognitionEngine(lambda x: model(x, training=False), package.threshold)
+    def predict_fn(x):
+        return model(x, training=False)
+
+    if execution_mode == "graph":
+        # Fixed batch/sequence shape avoids retracing. No training, weight changes,
+        # conversion, XLA or quantization. Eager remains the deployed default.
+        predict_fn = tf.function(
+            predict_fn,
+            input_signature=[tf.TensorSpec((1, SEQUENCE_LENGTH, FEATURE_SIZE), tf.float32)],
+            autograph=False,
+        )
+    engine = RecognitionEngine(predict_fn, package.threshold)
     engine.warm_up()
     return engine
 
