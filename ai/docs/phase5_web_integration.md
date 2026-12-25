@@ -65,17 +65,18 @@ Testler sentetik landmark veya sahte motor kullanır; gerçek web kamera doğrul
 
 ## Kabul listesi (kısmen doğrulandı)
 
-- [ ] Gerçek paketle sunucu açılır; /api/model/status hazırdır.
+- [x] Gerçek paketle sunucu açılır; model bağlantısı Hazır (Ceyda'nın yerel web ekranı, 25.12.2026).
 - [x] 4 Flask sözleşme testi başarıyla çalışır (Ceyda'nın Windows terminal çıktısı).
 - [ ] Kamera izni ve MediaPipe açılır, kapatırken akış serbest kalır. Kamera yeniden aç/kapat düzeltmesi kullanıcı tarafından çalışıyor olarak bildirildi; medya akışının serbest kaldığı ayrıca ölçülmedi.
 - [ ] Bilinen işaretler, sınıf dışı hareketler, eksik omuz/el, kısa yakalama test edilir.
-- [ ] Metin, belirsizlik ve Türkçe ses (varsa) çalışır. Temizleme sırasında eski istek sonucu gösterilmez.
+- [x] Bir gerçek web tahmininde Türkçe metin ve manuel seslendirme çalıştı (ekran çıktısı + kullanıcı bildirimi).
+- [ ] Belirsizlik, temizleme ve otomatik seslendirme kabul testleri ayrıca yapılır.
 - [ ] Tam Flask/MySQL uygulamasının backend testleri ayrı test veritabanında çalıştırılır.
 - [ ] Mobil/tarayıcı ve erişilebilirlik kontrolü yapılır.
 - [ ] Ham görüntü veya koordinat kalıcı kaydı olup olmadığı gözlenir.
 - [ ] Gerçek işaret doğruluğu, gecikme, gönüllü testi ve memnuniyet planı tamamlanır.
 
-Bu kayıt yapılan geliştirme ve gerçek testleri ayırır; Faz 5 kod entegrasyonu hazırlanmış, gerçek uçtan uca kabul henüz tamamlanmamıştır.
+Bu kayıt yapılan geliştirme ve gerçek testleri ayırır. Ceyda'nın temel Faz 5 yerel web kabulü tamamlandı, tam ekip uygulaması ve sistematik kabul testleri Faz 6'ya taşındı.
 
 ## Sözlük ve eğitim içeriği (ortak ekip işi)
 
@@ -109,4 +110,19 @@ OK
 - Flask sözleşmesi (CSRF, model yok, sayfa, tahmin): 4/4.
 - Toplam: 28 başarılı, 0 başarısız, 0 atlanan. 6 JavaScript regresyon testi de önceki geliştirme ortamında başarılıdır.
 
-Bu sonuç sentetik/sahte model kullanan otomatik yazılım testlerinin başarısını gösterir. 0,250 saniye tüm test paketinin çalışma süresidir, gerçek kamera tahmin gecikmesi değildir. TİD doğruluğu, gerçek tarayıcı tahmini/seslendirme ve tam MySQL sistemi kabul testleri bekliyor.
+Bu sonuç sentetik/sahte model kullanan otomatik yazılım testlerinin başarısını gösterir. 0,250 saniye tüm test paketinin çalışma süresidir, gerçek kamera tahmin gecikmesi değildir. TİD doğruluğu ve tam MySQL sistemi kabul testleri bekliyor. Gerçek web tahmini ve manuel seslendirme daha sonra bir örnekte doğrulandı; aşağıdaki kayıt.
+
+## Gerçek web tahmini ve seslendirme kabulü (25.12.2026)
+
+Ceyda'nın paylaştığı yerel tarayıcı ekranında kamera izni Verildi, model bağlantısı Hazır ve tahmin sonucu görüntülendi. Kullanıcı Türkçe seslendirmenin çalıştığını da bildirdi. Kişilerin bulunduğu ekran görüntüsü depoya aktarılmadı; yalnız kişisel bilgi içermeyen teknik sonuçlar kaydedildi.
+
+| Gözlem | Ölçülen / bildirilen sonuç |
+|---|---|
+| Tahmin edilen etiket | Hoşça kal |
+| Model güven skoru | %81,4 |
+| Yakalanan kare sayısı | 85 |
+| Tarayıcıda istek-sonuç süresi | 684 ms |
+| Manuel Türkçe seslendirme | Çalıştı (kullanıcı bildirimi) |
+| Beklenen gerçek TİD işareti | Doğrulanmamış |
+
+Bu bir gerçek web işlevsellik denemesidir; etiket doğruluğu TİD uzmanı tarafından doğrulanmadı. %81,4 tek tahminin model skorudur, doğruluk değildir. 684 ms tek denemenin tarayıcı istek-sonuç süresidir, işaret bitiminden ses çıkışına kadar tam gecikme değildir; 500 ms hedefinin altında da değildir. Daha çok ölçüm ve uygun gecikme testi [Faz 6 planında](phase6_system_testing.md) yer alır. Ceyda'nın temel Faz 5 web entegrasyonu tamamlanmış kabul edilmiştir; tüm projenin tamamlandığı anlamına gelmez.
