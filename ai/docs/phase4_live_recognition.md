@@ -98,7 +98,7 @@ python -m ai.scripts.live_recognition --bundle "%USERPROFILE%\Downloads\results_
 | Toplam Faz 4 otomatik test | **20/20** |
 | Keras ile gerçek model çalıştırma | Başarılı (Ceyda’nın paylaştığı Windows terminal çıktısı) |
 | Gerçek canlı kamera ve TİD testleri | Kısmi kullanıcı bildirimi; sistematik 15 sınıf testi bekliyor |
-| Türkçe ses ve web API | Faz 5 web entegrasyonuna hazır arayüz; henüz bağlanmadı |
+| Türkçe ses ve web API | Faz 5 entegrasyon dalında bağlandı; bir gerçek yerel web tahmini ve manuel seslendirme başarılı |
 
 [Çıkarım motoru](../scripts/live_inference.py), [kamera kodu](../scripts/live_recognition.py), [test kodu](../scripts/test_live_inference.py).
 

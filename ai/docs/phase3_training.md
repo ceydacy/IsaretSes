@@ -112,7 +112,7 @@ Test doğruluğunda 22,18 yüzde puan ve Macro F1'da 0,2433 mutlak artış gözl
 4. Gerçek TİD işaretleri ve negatif örneklerle canlı test; gecikmeyi işaret tamamlandıktan sonra ölç.
 5. Kullanıcı geri bildirimini ve gönüllü testlerini kurumun veri koruma sürecine uygun yürüt. İşaret görüntüsü veya kişisel koordinat depolamadan çalışmayı doğrula.
 
-Faz 4 canlı kamera prototipi kodu hazırlanmış ve 20 sentetik/şema testi geçmiştir. Gerçek Keras yükleme ve canlı kamera kabul testi bekliyor. [Faz 4 gerçekleştirim ve kabul kılavuzu](phase4_live_recognition.md). Web bağlantısı Faz 5 için hazırlanmış [API sözleşmesi](phase4_api_contract.md) ile ilerleyecektir; henüz gerçekleştirilmemiştir.
+Faz 4 canlı kamera prototipi kodu hazırlanmış ve 20 sentetik/şema testi geçmiştir. 25.12.2026 tarihinde gerçek Keras yükleme ve yerel kamera çalışması Ceyda tarafından doğrulandı. [Faz 4 gerçekleştirim ve kabul kılavuzu](phase4_live_recognition.md). [API sözleşmesi](phase4_api_contract.md) ayrı entegrasyon dalında uygulandı; [Faz 5 web kabul kaydı](phase5_web_integration.md) bir gerçek tahmin ve manuel Türkçe seslendirme kanıtını içerir. Sistematik canlı doğruluk, gecikme ve tam ekip uygulaması testleri Faz 6'da beklemektedir.
 
 ## Kaynaklar
 

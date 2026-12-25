@@ -1,6 +1,6 @@
 # Faz 4 → Faz 5 — Backend ve frontend entegrasyon sözleşmesi
 
-Ana dalda bulunan Flask `backend/routes/prediction.py`, `GET /api/model/status` ve `POST /api/predict` için henüz tahmin üretmeyen güvenli bir yer tutucu içeriyor. Frontend `recognition.js` kamera ve Web Speech API bileşenlerini hazırlamış durumda. Ekip üyelerinin dosyaları bu AI dalından değiştirilmemiştir.
+Ana dalda bulunan Flask `backend/routes/prediction.py`, `GET /api/model/status` ve `POST /api/predict` için henüz tahmin üretmeyen güvenli bir yer tutucu içeriyor. Bu, ana dalın ilgili rotasının durumudur. `feature/ai-phase5` entegrasyon dalında ise gerçek model servisi ve tarayıcı istemcisi tamamlanmış, yerel web tahmini ve manuel Türkçe seslendirme 25.12.2026 tarihinde çalışır olarak doğrulanmıştır. Ana dalın ve entegrasyon dalının birleştirilmesi ekip kabulünden sonra yapılmalıdır.
 
 ## Ortak çıkarım motoru
 
@@ -16,7 +16,7 @@ prediction = engine.predict_payload(payload)
 
 Model hazır değilse durum API'si `ready: false` döndürmeye devam eder; model yüklenmedikçe tahmin üretilmez. Uygulama hata ayrıntılarını istemciye sızdırmamalıdır. Model ağırlığı, arşiv ve sunucu özel yolu herkese açık GitHub'a eklenmez.
 
-## API talebi (planlanan)
+## API talebi (entegrasyon dalında uygulanmış)
 
 `POST /api/predict` JSON gövdesi sadece iki alan içerir:
 
@@ -29,7 +29,7 @@ Ham görüntü, video, ses, yüz koordinatı, kişisel kimlik ve ek alanlar kabu
 
 ## API yanıtı (örnek sözleşme, ölçülmüş tahmin değildir)
 
-Başarılı tanıma için mevcut `success_response` sarmalayıcısı altında `data` alanında:
+Başarılı işlevsel yanıt `success: true`, `message` ve `data` alanlarını içerir. `data` altında:
 
 - `status`: accepted veya uncertain
 - `word`: gerçek Türkçe sınıf etiketi, belirsizde null
@@ -38,7 +38,7 @@ Başarılı tanıma için mevcut `success_response` sarmalayıcısı altında `d
 - `threshold`: 0,65
 - `frame_count`, `tracked_ratio`, `processing_ms`, `inference_ms`
 
-Belirsiz girdi geçerli bir işlevsel yanıttır (HTTP 200); sınıf etiketi gösterilmez, seslendirme kapatılır. Şema hatası HTTP 400, model yok/yüklenemedi HTTP 503. Sunucu istisnası kullanıcıya özel hata metni göstermeden uygun 5xx döner. Başarılı ve belirsiz durumlarda sunucu raw koordinatları loglamaz. CSRF, oturum güvenliği, istek boyutu sınırı ve hız sınırlaması önceki backend güvenlik düzenine uygun tutulur.
+Belirsiz girdi geçerli bir işlevsel yanıttır (HTTP 200); sınıf etiketi gösterilmez, seslendirme kapatılır. Şema hatası HTTP 400, model yok/yüklenemedi HTTP 503. Sunucu istisnası kullanıcıya özel hata metni göstermeden uygun 5xx döner. Başarılı ve belirsiz durumlarda sunucu raw koordinatları loglamaz. Mevcut uygulama CSRF ve istek boyutu sınırını kullanır; tam ekip uygulamasındaki oturum ve diğer güvenlik kontrolleri kabul aşamasında ayrıca doğrulanmalıdır.
 
 Frontend, accepted durumda Türkçe kelimeyi erişilebilir çıktı alanına yerleştirip mevcut `SpeechService.speak` işleviyle sadece seçilmiş/isteğe bağlı sesi sağlar. Uncertain durumda mevcut uyarı alanını açıp kelimeyi ve ses düğmesini temizler. Kamera durdurulunca tampon temizlenir. Ağ hatası eski tahmini yeni sonuç gibi göstermemelidir.
 
@@ -48,8 +48,8 @@ Frontend, accepted durumda Türkçe kelimeyi erişilebilir çıktı alanına yer
 - Backend (Ali Sadi Akkuş): mevcut Flask tahmin rotalarını bu ortak motorla birleştir, yetki/güvenlik/hata testleri.
 - Frontend (Sefa İçbudak): tarayıcı landmark yakalama, API bağlantısı, Türkçe ses ve erişilebilir durumlar.
 
-Bu sözleşme ve çalışan çıkarım kodu hazırdır. Ana dalda web uçlarının gerçekten bağlandığı ve tarayıcıdan uçtan uca çalıştığı henüz doğrulanmamıştır; Faz 5'e ait entegrasyon kabulü gerekir.
+Sözleşme `ai/scripts/web_prediction.py`, `ai/scripts/web_model_service.py` ve `frontend/static/js/recognition.js` ile entegrasyon dalında uygulanmıştır. Ana dal henüz gerçek model servisini içermediğinden tam ekip uygulaması kabulü gerekir.
 
 ## Faz 5 entegrasyon notu
 
-Bu sözleşmenin Flask ve tarayıcı uygulaması ayrı entegrasyon dalında hazırlanmıştır. [Faz 5 kılavuzu ve kabul listesi](phase5_web_integration.md). Gerçek web kamera testi henüz tamamlanmamıştır.
+Bu sözleşmenin Flask ve tarayıcı uygulaması ayrı entegrasyon dalında hazırlanmıştır. [Faz 5 kılavuzu ve kabul listesi](phase5_web_integration.md). Bir gerçek yerel web tahmini ve manuel Türkçe seslendirme başarılıdır. 15 sınıfın doğruluk, gecikme, tam MySQL ve kullanıcı testleri Faz 6'dadır.
