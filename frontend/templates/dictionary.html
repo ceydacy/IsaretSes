@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Türk İşaret Dili Sözlüğü{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="mb-4">
+            <h1 class="h2 fw-bold mb-1" style="color: var(--is-navy);">Türk İşaret Dili Sözlüğü</h1>
+            <p class="text-secondary mb-2">
+                Kelime kartlarını inceleyin, kategoriye göre filtreleyin ve destekleyen tarayıcılarda Türkçe
+                seslendirin.
+            </p>
+            <div class="alert alert-info py-2 px-3 small mb-0" role="note">
+                <strong>Bilgi:</strong> Sözlükteki kelimeler ile yapay zekâ modelinin tanıyabildiği kelimeler
+                birbirinden farklı olabilir. Görsel/video kaynaklarının doğruluğu ve kullanım izinleri entegrasyon
+                aşamasında kontrol edilir.
+            </div>
+        </div>
+
+        <!-- Arama ve Kategori Filtreleri -->
+        <div class="is-card p-3 p-md-4 mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-7">
+                    <label for="dictionarySearch" class="form-label fw-semibold small">Kelime Ara</label>
+                    <input type="search" id="dictionarySearch" class="form-control"
+                        placeholder="Örn: Merhaba, Teşekkür, Yardım...">
+                </div>
+                <div class="col-md-5">
+                    <label for="dictionaryCategory" class="form-label fw-semibold small">Kategori</label>
+                    <select id="dictionaryCategory" class="form-select">
+                        <option value="all" selected>Tüm Kategoriler</option>
+                        <option value="selamlasma">Selamlaşma</option>
+                        <option value="ihtiyac">Temel İhtiyaç</option>
+                        <option value="nezaket">Nezaket</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sonuç Bulunamadı Mesajı -->
+        <div id="dictionaryEmptyState" class="alert alert-secondary d-none" role="status">
+            Arama veya kategori kriterine uygun kelime bulunamadı.
+        </div>
+
+        <!-- Kelime Kartları Alanı (dictionary.js ile doldurulacak) -->
+        <div id="dictionaryGrid" class="row g-4" aria-live="polite"></div>
+
+        <!-- Kelime Detay Kartı -->
+        <div id="dictionaryDetailPanel" class="is-card p-4 mt-4 d-none" aria-live="polite">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <span class="badge text-bg-light border mb-2" id="detailModelBadge"></span>
+                    <h2 class="h4 fw-bold mb-1" id="detailWord" style="color: var(--is-navy);"></h2>
+                    <p class="text-secondary mb-3" id="detailDescription"></p>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="closeDetailBtn">Kapat</button>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-accent btn-sm" id="detailSpeakBtn">
+                    <i class="bi bi-volume-up me-1" aria-hidden="true"></i>Türkçe Seslendir
+                </button>
+                <a href="recognition.html" class="btn btn-outline-secondary btn-sm">Canlı Tanımada Dene</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/api.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/speech.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/dictionary.js') }}" defer></script>
+{% endblock %}

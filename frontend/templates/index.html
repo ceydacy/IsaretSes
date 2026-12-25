@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Ana Sayfa{% endblock %}
+
+{% block content %}
+<!-- Hero Bölümü -->
+<section class="py-5 bg-white border-bottom">
+  <div class="container py-3">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge text-bg-light border mb-3 px-3 py-2" style="color: var(--is-navy);">
+          Bartın Üniversitesi · Robotik ve Yapay Zekâ · Gönüllülük Çalışmaları
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="color: var(--is-navy);">
+          İşaretSes
+        </h1>
+        <p class="lead fw-semibold mb-2" style="color: var(--is-teal);">
+          Her işaret bir ses, her ses bir köprü.
+        </p>
+        <p class="text-secondary mb-4">
+          İşitme engelli bireyler ile işaret dili bilmeyen kişiler arasındaki iletişim engelini azaltmaya yönelik yapay zekâ destekli Türk İşaret Dili (TİD) tanıma ve öğrenme platformu. İlk aşamada 15, mümkünse 30 TİD kelimesinin tanınması hedeflenmektedir.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="recognition.html" class="btn btn-accent btn-lg px-4">
+            <i class="bi bi-camera-video me-2" aria-hidden="true"></i>İşaret Tanımaya Başla
+          </a>
+          <a href="dictionary.html" class="btn btn-outline-secondary btn-lg px-4">
+            <i class="bi bi-book me-2" aria-hidden="true"></i>Türk İşaret Dili Sözlüğüne Git
+          </a>
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+          Not: Uygulama profesyonel işaret dili tercümanının yerine geçmez; geliştirme sürecinde demo/hedef göstergeler ayrıca etiketlenir.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="is-card p-4">
+          <h2 class="h5 fw-bold mb-3" style="color: var(--is-navy);">Gizlilik Odaklı Mimari</h2>
+          <ul class="list-unstyled mb-0 d-grid gap-3">
+            <li class="d-flex gap-3">
+              <i class="bi bi-shield-check fs-4" style="color: var(--is-teal);" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block">Ham Görüntü Kaydı Yok</strong>
+                <span class="small text-secondary">Normal kullanımda ham kamera görüntüleri saklanmaz veya sunucuya gönderilmez.</span>
+              </div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-volume-up fs-4" style="color: var(--is-teal);" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block">Yazılı ve Sesli Çıktı</strong>
+                <span class="small text-secondary">Tanınan kelimeler ekranda gösterilir ve destekleyen tarayıcılarda Türkçe seslendirilir.</span>
+              </div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-phone fs-4" style="color: var(--is-teal);" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block">Mobil ve Erişilebilir</strong>
+                <span class="small text-secondary">360 px ve üzeri ekranlar, klavye odağı ve WCAG 2.2 AA hedefleriyle tasarlanır.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sistem Nasıl Çalışır -->
+<section class="py-5" id="how-it-works">
+  <div class="container">
+    <h2 class="h3 fw-bold mb-4" style="color: var(--is-navy);">Sistem Nasıl Çalışır?</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <span class="badge mb-2" style="background-color: var(--is-navy);">1. Adım</span>
+          <h3 class="h5 fw-bold">Kamera ve Hareket Algılama</h3>
+          <p class="text-secondary mb-0">Kullanıcının izniyle tarayıcı kamerası açılır; el, parmak, yüz ve üst beden hareketleri izlenir.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <span class="badge mb-2" style="background-color: var(--is-navy);">2. Adım</span>
+          <h3 class="h5 fw-bold">Yapay Zekâ Sınıflandırma</h3>
+          <p class="text-secondary mb-0">Çıkarılan hareket koordinatları LSTM tabanlı modelle değerlendirilerek TİD kelimesi tahmin edilir.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <span class="badge mb-2" style="background-color: var(--is-navy);">3. Adım</span>
+          <h3 class="h5 fw-bold">Metin ve Türkçe Ses</h3>
+          <p class="text-secondary mb-0">Sonuç güven skoruyla birlikte ekranda sunulur; istenirse Türkçe seslendirme ile okunur.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Toplumsal Faydalar, Eğitim ve Gönüllülük -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="is-card p-4 h-100">
+          <h2 class="h5 fw-bold" style="color: var(--is-navy);">Toplumsal Faydalar</h2>
+          <p class="text-secondary">Günlük karşılaşmalarda temel iletişim kopukluklarını azaltmayı ve TİD farkındalığını artırmayı amaçlar.</p>
+          <a href="recognition.html#privacy" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+            Gizlilik ilkelerini incele →
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="is-card p-4 h-100">
+          <h2 class="h5 fw-bold" style="color: var(--is-navy);">Eğitim ve Mini Testler</h2>
+          <p class="text-secondary">Başlangıç seviyesi anlatımlar, kelime kartları ve etkileşimli testlerle TİD öğrenmeyi destekler.</p>
+          <a href="education.html" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+            Eğitim içeriklerine git →
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="is-card p-4 h-100">
+          <h2 class="h5 fw-bold" style="color: var(--is-navy);">Gönüllülük Etkinlikleri</h2>
+          <p class="text-secondary">Planlanan ve tamamlanan farkındalık çalışmaları bu bölümde şeffaf biçimde paylaşılır.</p>
+          <a href="events.html" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+            Etkinlikleri görüntüle →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ekip Üyeleri -->
+<section class="py-5" id="team">
+  <div class="container">
+    <h2 class="h3 fw-bold mb-2" style="color: var(--is-navy);">Ekip Üyeleri</h2>
+    <p class="text-secondary mb-4">Öğretim elemanı: <strong>Esin Oruç</strong> · Gönüllülük Çalışmaları dersi kapsamında geliştirilmektedir.</p>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <h3 class="h5 fw-bold mb-1">Ceyda Çay</h3>
+          <div class="small fw-semibold mb-2" style="color: var(--is-teal);">Yapay Zekâ Geliştiricisi</div>
+          <p class="text-secondary small mb-0">TİD veri seti, MediaPipe koordinat çıkarımı, TensorFlow/Keras LSTM modeli ve eğitim değerlendirmesi.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <h3 class="h5 fw-bold mb-1">Ali Sadi Akkuş</h3>
+          <div class="small fw-semibold mb-2" style="color: var(--is-teal);">Backend Geliştiricisi</div>
+          <p class="text-secondary small mb-0">Flask API, MySQL veritabanı şeması, kimlik doğrulama/yetkilendirme, güvenlik ve model entegrasyonu.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <h3 class="h5 fw-bold mb-1">Sefa İçbudak</h3>
+          <div class="small fw-semibold mb-2" style="color: var(--is-teal);">Frontend Geliştiricisi</div>
+          <p class="text-secondary small mb-0">UI/UX tasarımı, responsive ekranlar, kamera ve Türkçe seslendirme entegrasyonu, erişilebilirlik ve API bağlantıları.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

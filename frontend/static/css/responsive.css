@@ -1,0 +1,38 @@
+/* Mobil ve Tablet Uyum Kuralları (360px - 1440px+) */
+
+@media (max-width: 991.98px) {
+    .is-navbar .navbar-collapse {
+        padding-top: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        margin-top: 0.5rem;
+    }
+
+    .is-navbar .d-flex.gap-2 {
+        margin-top: 0.5rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    body {
+        font-size: 0.95rem;
+    }
+
+    .is-card {
+        border-radius: 10px;
+    }
+
+    .is-footer {
+        text-align: center;
+    }
+
+    .is-footer .text-md-end {
+        text-align: center !important;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .navbar-brand span:last-child {
+        font-size: 1rem;
+    }
+}
