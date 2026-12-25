@@ -61,13 +61,13 @@ Başarılı.
 Python syntax compilation: başarılı.
 ```
 
-Testler sentetik landmark veya sahte motor kullanır; gerçek web kamera doğruluğu, MySQL ve ses doğrulaması değildir. Flask bağımlılıkları mevcut ekip bilgisayarında dört atlanan test yeniden çalıştırılmalıdır.
+Testler sentetik landmark veya sahte motor kullanır; gerçek web kamera doğruluğu, MySQL ve ses doğrulaması değildir. Flask bağımlılıkları bulunan ekip bilgisayarında dört atlanan test daha sonra çalıştırılmıştır; aşağıdaki Windows kaydına bakınız.
 
-## Kabul listesi (henüz doğrulanmadı)
+## Kabul listesi (kısmen doğrulandı)
 
 - [ ] Gerçek paketle sunucu açılır; /api/model/status hazırdır.
-- [ ] 4 Flask sözleşme testi başarıyla çalışır.
-- [ ] Kamera izni ve MediaPipe açılır, kapatırken akış serbest kalır.
+- [x] 4 Flask sözleşme testi başarıyla çalışır (Ceyda'nın Windows terminal çıktısı).
+- [ ] Kamera izni ve MediaPipe açılır, kapatırken akış serbest kalır. Kamera yeniden aç/kapat düzeltmesi kullanıcı tarafından çalışıyor olarak bildirildi; medya akışının serbest kaldığı ayrıca ölçülmedi.
 - [ ] Bilinen işaretler, sınıf dışı hareketler, eksik omuz/el, kısa yakalama test edilir.
 - [ ] Metin, belirsizlik ve Türkçe ses (varsa) çalışır. Temizleme sırasında eski istek sonucu gösterilmez.
 - [ ] Tam Flask/MySQL uygulamasının backend testleri ayrı test veritabanında çalıştırılır.
@@ -91,4 +91,22 @@ node --test tests/test_landmarks.cjs tests/test_recognition_lifecycle.cjs
 6 başarılı, 0 başarısız.
 ```
 
-Yeni 3 test: üç aç/kapat çevrimi, takılan send/close sonrası tekrar başlatma ve eski callback'in reddi, kamera başlatma hatasından sonra tekrar deneme. Bunlar sahte DOM/kamera/MediaPipe ile otomatik regresyon testleridir; gerçek cihazda yeniden açma ve kapatma deneyi bekliyor.
+Yeni 3 test: üç aç/kapat çevrimi, takılan send/close sonrası tekrar başlatma ve eski callback'in reddi, kamera başlatma hatasından sonra tekrar deneme. Bunlar sahte DOM/kamera/MediaPipe ile otomatik regresyon testleridir; Ceyda düzeltme sonrası kamerayı tekrar açıp kapatabildiğini bildirdi. Sistematik cihaz testleri henüz tamamlanmadı.
+
+## Ekip bilgisayarında yeniden çalıştırılan Python testleri (25.12.2026)
+
+Ceyda Çay'ın paylaştığı gerçek Windows CMD çıktısı, güncel entegrasyon dalında aşağıdaki komutla daha önce atlanan Flask testleri dahil 28 testin hepsinin geçtiğini gösteriyor:
+
+```text
+python -m unittest ai.scripts.test_live_inference ai.scripts.test_web_model_service -v
+...
+Ran 28 tests in 0.250s
+OK
+```
+
+- Canlı çıkarım motoru, paket, yakalama ve rapor testleri: 20/20.
+- Model servisi sözleşmesi: 4/4.
+- Flask sözleşmesi (CSRF, model yok, sayfa, tahmin): 4/4.
+- Toplam: 28 başarılı, 0 başarısız, 0 atlanan. 6 JavaScript regresyon testi de önceki geliştirme ortamında başarılıdır.
+
+Bu sonuç sentetik/sahte model kullanan otomatik yazılım testlerinin başarısını gösterir. 0,250 saniye tüm test paketinin çalışma süresidir, gerçek kamera tahmin gecikmesi değildir. TİD doğruluğu, gerçek tarayıcı tahmini/seslendirme ve tam MySQL sistemi kabul testleri bekliyor.
