@@ -8,7 +8,6 @@ from backend import create_app
 from backend.extensions import db, limiter
 from backend.models import User
 from backend.services.auth_service import create_user
-from backend.utils.decorators import admin_required
 
 PASSWORD = "guvenli-test-parolasi"
 FORM = {
@@ -198,15 +197,9 @@ def test_successful_logins_are_not_limited(client, account):
 
 @pytest.fixture
 def protected_app(app, clean_app):
-    """CSRF açık ve örnek yönetici adresi olan ayrı bir uygulama."""
+    """CSRF koruması açık olan ayrı bir uygulama."""
     protected = create_app("testing")
     protected.config["WTF_CSRF_ENABLED"] = True
-
-    @protected.get("/api/admin/deneme")
-    @admin_required
-    def admin_only():
-        return {"ok": True}
-
     limiter.reset()
     return protected
 
@@ -228,7 +221,7 @@ def test_admin_endpoint_access(protected_app, role, status):
             headers=csrf_headers(client),
         )
         assert response.status_code == 200
-    assert client.get("/api/admin/deneme").status_code == status
+    assert client.get("/api/admin/users").status_code == status
 
 
 def test_csrf_token_is_required_and_renewed_on_login(protected_app, account):
@@ -243,6 +236,50 @@ def test_csrf_token_is_required_and_renewed_on_login(protected_app, account):
 
     new = {"X-CSRFToken": response.json["data"]["csrf_token"]}
     assert client.post("/api/auth/logout", headers=new).status_code == 200
+
+
+# --- Hesap yönetimi -----------------------------------------------------------
+
+def test_update_own_name_only(client, account):
+    login(client)
+    response = client.patch(
+        "/api/auth/me", json={"full_name": " Ayşe  Yılmaz ", "role": "admin"}
+    )
+    assert response.status_code == 200
+    user = client.get("/api/auth/me").json["data"]["user"]
+    assert (user["full_name"], user["role"]) == ("Ayşe Yılmaz", "user")
+    assert client.patch("/api/auth/me", json={"full_name": "<b>"}).status_code == 400
+
+
+def test_change_password_closes_other_sessions(clean_app, client, account):
+    other = clean_app.test_client()
+    login(client)
+    login(other)
+    body = {"current_password": PASSWORD, "new_password": "yepyeni-parola"}
+    assert client.post("/api/auth/change-password", json=body).status_code == 200
+    assert client.get("/api/auth/me").status_code == 200
+    assert other.get("/api/auth/me").status_code == 401
+    assert login(other).status_code == 401
+    assert login(other, password="yepyeni-parola").status_code == 200
+
+
+@pytest.mark.parametrize(("body", "field"), [
+    ({"current_password": "yanlis", "new_password": "yepyeni-parola"}, "current_password"),
+    ({"current_password": PASSWORD, "new_password": "kisa"}, "new_password"),
+    ({}, "current_password"),
+])
+def test_change_password_rejects_bad_input(client, account, body, field):
+    login(client)
+    response = client.post("/api/auth/change-password", json=body)
+    assert response.status_code == 400
+    assert list(response.json["data"]["fields"]) == [field]
+
+
+@pytest.mark.parametrize(("method", "path"), [
+    ("PATCH", "/api/auth/me"), ("POST", "/api/auth/change-password"),
+])
+def test_account_endpoints_need_login(client, method, path):
+    assert client.open(path, method=method, json={}).status_code == 401
 
 
 # --- Yönetici oluşturma komutu ------------------------------------------------------

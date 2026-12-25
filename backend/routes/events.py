@@ -1,28 +1,25 @@
-"""Etkinlikler API uç noktaları."""
+"""Gönüllülük etkinlikleri."""
 from flask import Blueprint, request
+from sqlalchemy import select
 
-from backend.models.event import Event
+from backend.extensions import db
+from backend.models import Event
 from backend.utils.responses import success_response
+from backend.utils.serializers import event_data
 
 events_bp = Blueprint("events", __name__, url_prefix="/api/events")
 
 
-def _serialize_event(ev):
-    return {
-        "id": ev.id,
-        "title": ev.title,
-        "description": ev.description or "",
-        "location": ev.location or "",
-        "event_date": ev.event_date.isoformat() if getattr(ev, "event_date", None) else None,
-        "status": getattr(ev, "status", "upcoming"),
-    }
-
-
 @events_bp.get("")
 def list_events():
-    status_filter = (request.args.get("status") or "").strip()
-    query = Event.query
-    if status_filter and hasattr(Event, "status"):
-        query = query.filter(Event.status == status_filter)
-    events = query.order_by(Event.event_date.asc()).all()
-    return success_response(data={"events": [_serialize_event(e) for e in events]})
+    query = select(Event).order_by(Event.event_date, Event.id)
+    status = request.args.get("status", "").strip()
+    if status:
+        query = query.where(Event.status == status)
+    events = db.session.scalars(query)
+    return success_response({"events": [event_data(event) for event in events]})
+
+
+@events_bp.get("/<int:event_id>")
+def get_event(event_id):
+    return success_response({"event": event_data(db.get_or_404(Event, event_id))})

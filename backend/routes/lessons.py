@@ -1,41 +1,28 @@
-"""Eğitim ve dersler API uç noktaları."""
+"""Yayınlanmış eğitim içerikleri."""
 from flask import Blueprint
+from sqlalchemy import select
 
-from backend.models.lesson import Lesson
-from backend.utils.exceptions import ApiError
+from backend.extensions import db
+from backend.models import Lesson
 from backend.utils.responses import success_response
+from backend.utils.serializers import lesson_data
 
 lessons_bp = Blueprint("lessons", __name__, url_prefix="/api/lessons")
 
 
-def _serialize_lesson(lesson, include_content=False):
-    data = {
-        "id": lesson.id,
-        "title": lesson.title,
-        "description": lesson.description or "",
-        "difficulty": getattr(lesson, "difficulty", "beginner"),
-        "media_url": getattr(lesson, "media_url", None),
-    }
-    if include_content:
-        data["content"] = lesson.content
-    return data
+def published_lesson_or_404(lesson_id):
+    return db.first_or_404(select(Lesson).filter_by(id=lesson_id, is_published=True))
 
 
 @lessons_bp.get("")
 def list_lessons():
-    lessons = (
-        Lesson.query.filter(Lesson.is_published.is_(True))
-        .order_by(Lesson.id.asc())
-        .all()
+    lessons = db.session.scalars(
+        select(Lesson).filter_by(is_published=True).order_by(Lesson.id)
     )
-    return success_response(data={"lessons": [_serialize_lesson(l) for l in lessons]})
+    return success_response({"lessons": [lesson_data(lesson) for lesson in lessons]})
 
 
 @lessons_bp.get("/<int:lesson_id>")
 def get_lesson(lesson_id):
-    lesson = Lesson.query.filter(
-        Lesson.id == lesson_id, Lesson.is_published.is_(True)
-    ).first()
-    if not lesson:
-        raise ApiError("Ders bulunamadı.", "NOT_FOUND", 404)
-    return success_response(data={"lesson": _serialize_lesson(lesson, include_content=True)})
+    lesson = published_lesson_or_404(lesson_id)
+    return success_response({"lesson": lesson_data(lesson, include_content=True)})

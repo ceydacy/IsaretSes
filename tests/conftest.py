@@ -9,6 +9,7 @@ from backend import create_app
 from backend.config import BASE_DIR
 from backend.extensions import db, limiter
 from backend.models import Lesson, User
+from backend.services.auth_service import create_user
 
 
 def _drop_all_tables(connection):
@@ -100,3 +101,32 @@ def lesson(session, user):
     session.add(lesson)
     session.commit()
     return lesson
+
+
+PASSWORD = "guvenli-test-parolasi"
+
+
+@pytest.fixture
+def guest(clean_app):
+    return clean_app.test_client()
+
+
+def _logged_in_client(app, email, role):
+    with app.app_context():
+        create_user("Test Kişi", email, PASSWORD, role=role)
+    client = app.test_client()
+    response = client.post(
+        "/api/auth/login", json={"email": email, "password": PASSWORD}
+    )
+    assert response.status_code == 200
+    return client
+
+
+@pytest.fixture
+def member(clean_app):
+    return _logged_in_client(clean_app, "uye@example.com", "user")
+
+
+@pytest.fixture
+def admin(clean_app):
+    return _logged_in_client(clean_app, "yonetici@example.com", "admin")

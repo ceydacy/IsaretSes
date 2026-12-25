@@ -7,8 +7,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from backend.extensions import db
 from backend.models import User
-from backend.utils.exceptions import ApiError
-from backend.utils.validators import PASSWORD_MAX
+from backend.utils.exceptions import ApiError, ValidationError
+from backend.utils.validators import (
+    PASSWORD_MAX,
+    validate_full_name,
+    validate_new_password,
+)
 
 
 @lru_cache(maxsize=1)
@@ -51,3 +55,26 @@ def authenticate(email, password):
         # Yalnızca doğru parolayı bilen kişi hesabın pasif olduğunu öğrenir.
         raise ApiError("Hesabınız pasif durumda.", "ACCOUNT_DISABLED", 403)
     return user
+
+
+def rename_user(user, full_name):
+    full_name, error = validate_full_name(full_name)
+    if error:
+        raise ValidationError({"full_name": error})
+    user.full_name = full_name
+    db.session.commit()
+
+
+def change_password(user, data):
+    current = data.get("current_password")
+    if (
+        not isinstance(current, str)
+        or len(current) > PASSWORD_MAX
+        or not user.check_password(current)
+    ):
+        raise ValidationError({"current_password": "Mevcut parola hatalı."})
+    error = validate_new_password(data.get("new_password"))
+    if error:
+        raise ValidationError({"new_password": error})
+    user.set_password(data["new_password"])
+    db.session.commit()
