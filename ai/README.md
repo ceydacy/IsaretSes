@@ -1,36 +1,52 @@
-# İşaretSes - Yapay Zekâ Modülü
+# İşaretSes — Yapay zekâ geliştirme günlüğü
 
-Geliştirici: Ceyda Çay
+**Bartın Üniversitesi | Gönüllülük Çalışmaları | Yapay zekâ geliştiricisi: Ceyda Çay**
 
-## Kullanılacak Teknolojiler
-- Python
-- Google Colab
-- MediaPipe
-- TensorFlow
-- Keras
-- LSTM
+İşaretSes, günlük Türk İşaret Dili (TİD) işaretlerini sınırlı bir sözlük içinde sınıflandırarak iletişimi desteklemeyi amaçlayan bir araştırma prototipidir. Sistem profesyonel tercüman veya acil durum iletişim aracı değildir.
 
-## Görevler
-- Veri seti hazırlama
-- Veri ön işleme
-- Model eğitimi
-- Model değerlendirme
-- Backend entegrasyonu
+## Aşamalar ve kanıtlar (25.12.2026)
 
+| Faz | Çalışma | Durum / kanıt |
+|---|---|---|
+| 0 | Python, GitHub, Colab ortamı | Kurulum yapıldı. [Ortam kontrolü](notebooks/00_Environment_Setup.ipynb) |
+| 1 | Kamera ve veri kaynağı araştırması | Temel kamera/landmark denemesi ekipçe çalışır olarak bildirildi; [kamera](docs/phase1_camera.md), [pilot](docs/phase1_pilot.md), [veri seti kararı](docs/phase1_dataset.md). Canlı model kabul testi ayrı. |
+| 2 | Gerçek TİD etiketleri, envanter ve ön işleme | OpenHands AUTSL: 36.302 örnek, 43 kişi; 15 sınıfta 2.401 örnek işlendi. [Eğitim notebook'u](notebooks/03_IsaretSes_OpenHands_AUTSL.ipynb). |
+| 3 | İlk LSTM modeli | 19 epoch eğitim tamamlandı; kişi bağımsız test doğruluğu %66,53, Macro F1 0,6463. [Deney raporu](docs/phase3_training.md), [ölçümler](results/baseline_2026-12-25/metrics.json). |
+| 3 (iyileştirme) | CNN + BiLSTM, eğitim verisi artırma ve doğrulamaya göre model seçimi | Eğitim tamamlandı; %88,71 test doğruluğu, 0,8896 Macro F1; iki hedef karşılandı. [İyileştirme betiği](scripts/colab_improve_autsl.py), [gerçek v2 sonuçları](results/improved_2026-12-25/README.md). |
+| 4 | Canlı kamera tahmini ve web entegrasyonu | Çevrimdışı test tamamlandı. Canlı tahmin, güven eşiği, gerçek kamera koşulları ve gecikme testi henüz yapılmadı. [Entegrasyon planı](docs/phase3_training.md#faz-4-entegrasyon-planı). |
+| 5–7 | Entegrasyon kabulü, gönüllü testleri, rapor/sunum | Plan aşamasında; gerçekleştirilmemiş çalışmalar sonuç olarak gösterilmez. |
 
-## Geliştirme durumu
+## Colab kullanımı
 
-- Faz 0: Yerel Python ortamı ve GitHub kurulumu hazır; [Colab ortam kontrolü](notebooks/00_Environment_Setup.ipynb) eklendi.
-- Faz 1: [Veri seti kararı ve koşullar](docs/phase1_dataset.md) güncellendi: TurkSign446 araştırmacısının devam eden çalışma nedeniyle veri paylaşamadığı ekip tarafından bildirildi. [AUTSL Mini envanteri](notebooks/02_AUTSL_Mini_Inventory.ipynb) hazır; iki kurgusal denetim geçti. Kaggle adayının izinleri ve Türkçe etiket eşlemesi henüz doğrulanmadı. [AUTSL envanteri](notebooks/01_Dataset_Inventory.ipynb) ve [betiği](scripts/prepare_autsl.py) alternatif için korunuyor. Gerçek veri ve 15 sınıf henüz doğrulanmadı.
-- Faz 1 kamera prototipi: [MediaPipe özellik çıkarıcı](scripts/holistic_features.py), [yerel kamera demosu](scripts/camera_demo.py), [testler](scripts/test_holistic_features.py) ve [çalıştırma kılavuzu](docs/phase1_camera.md) hazır. 15 sentetik test geçti; ekip 23.12.2026 tarihinde temel canlı kamera ve anahtar nokta algılama testlerinin çalıştığını bildirdi. Ayrıntılı kabul ve performans testleri bekliyor.
-- Faz 2–4: [Düzeltilmiş AUTSL Mini eğitim notebook'u](notebooks/03_IsaretSes_AUTSL_V2.ipynb) hazır. Ekipçe sunulan 24.12.2026 tarihli ilk deney katılımcı klasörlerini işaret etiketi sanarak eğitilmiş; %100 sonuç TİD başarısı olarak geçerli değildir. Yeni defter CSV `sign` alanını ve bağımsız ayrımları kullanır. Yerel kurgusal ön işleme testleri geçti; gerçek veri eğitim/ değerlendirmesi, Türkçe etiket sözlüğü ve izin koşulları beklemede.
-- Faz 5–7: Canlı kelime tanıma, entegrasyon ve final testleri henüz yapılmadı.
+- [Ana notebook'u Colab'da aç](https://colab.research.google.com/github/ceydacy/IsaretSes/blob/feature/ai/ai/notebooks/03_IsaretSes_OpenHands_AUTSL.ipynb).
+- Notları sırayla okuyarak kod hücrelerini çalıştırın. İlk çalışmada yetkili arşiv yaklaşık 1,5 GB indirilir. Daha önce indirilmiş veri arşivi yerinde korunur.
+- GitHub raw sunucusu hata verirse, [devam betiği](scripts/colab_continue_autsl.py) mevcut Colab oturumundaki doğrulanmış etiketler ve arşivle işlemi sürdürür; dosyayı yükleyip aynı oturumda çalıştırın.
+- İkinci deney için notebook'un sonundaki isteğe bağlı hücre kullanılabilir veya [iyileştirme betiği](scripts/colab_improve_autsl.py) aynı başarılı Colab oturumunda çalıştırılabilir. İlk modelin sonuç klasörü korunur.
+- Windows'a özgü requirements.txt dosyasını Colab'a doğrudan kurmayın.
 
-Windows requirements.txt dosyasını Colab'a doğrudan kurmayın. Ham görüntüleri, kişisel verileri ve kullanım izni belirsiz model dosyalarını herkese açık depoya eklemeyin.
+## Veri kaynağı ve önceki denemeler
 
-## 25.12.2026 — Seçilen veri seti: OpenHands AUTSL
+Seçilen veri: [OpenHands AUTSL – Zenodo v7](https://doi.org/10.5281/zenodo.6674324), [OpenHands makalesi](https://aclanthology.org/2022.acl-long.150/) ve [AUTSL kaynak koşulları](https://cvml.ankara.edu.tr/datasets/). Bu çalışma akademik, ticari olmayan prototip amacıyla yürütülmektedir. Model/ham veri dağıtımı için ayrıca ilgili haklar ve kurum koşulları değerlendirilir; depoya veri arşivi, ham koordinat, katılımcı kimlikleri ya da model ağırlıkları eklenmez.
 
-- [Yeni eğitim notebook'u](notebooks/03_IsaretSes_OpenHands_AUTSL.ipynb) (Faz 2–4; [Colab'da aç](https://colab.research.google.com/github/ceydacy/IsaretSes/blob/feature/ai/ai/notebooks/03_IsaretSes_OpenHands_AUTSL.ipynb)). Önceki AUTSL Mini defteri artık tercih edilen yol değildir.
-- Kaynak: [Zenodo v7](https://doi.org/10.5281/zenodo.6674324), [OpenHands makalesi](https://aclanthology.org/2022.acl-long.150/) Ek A.1 ve [AUTSL kullanım koşulları](https://cvml.ankara.edu.tr/datasets/). Orijinal sınırlama: akademik/araştırma, ticari kullanım yok. Arşivin resmi özeti MD5 ile doğrulanır. Veri setini veya model ağırlıklarını açık depoya eklemeyin.
-- 15 gerçek Türkçe kelime; 75 el/vücut noktası, 30 kare × 225 özellik. Yüz noktası bulunmadığından ilk modelde yüz kullanılmaz. CSV'den gerçek etiket eşleme ve kişi bağımsız ayrım zorunludur.
-- Notebook sözdizimi, kurgusal arşivde 15 sınıfın eşlenmesi ve 30×225 ön işleme yerelde geçti. Gerçek arşiv indirme, eğitim, test ve canlı entegrasyon **henüz gerçekleştirilmedi**.
+TurkSign446 için erişim talebi, ekibin bildirdiği üzere veri sahibinin devam eden çalışması nedeniyle olumsuz yanıtlandı. Kaggle AUTSL Mini değerlendirmesi ve ilk deneyler:
+[envanter](notebooks/02_AUTSL_Mini_Inventory.ipynb), [önceki düzeltilmiş aday defteri](notebooks/03_IsaretSes_AUTSL_V2.ipynb).
+24.12.2026 tarihli ilk denemede kişi klasörlerinin kelime etiketi sanılması nedeniyle bildirilen %100 sonuç geçersizdir. Bu kayıtlar şeffaflık için korunmuştur; güncel deneyde gerçek sınıf sözlüğü kullanılır.
+
+## Ön işleme testi
+
+Dört sentetik 2B/3B giriş, eksik nokta ve hatalı şema testi geçti: [test kodu](scripts/test_openhands_features.py). Bunlar canlı işaret doğruluğunu ölçmez.
+
+## Model özeti ve sınırlar
+
+- 15 izole işaret, 30 kare × 225 özellik; 33 vücut, 21 sol el ve 21 sağ el noktası × (x, y, varlık).
+- Yüz landmark'ları hazır koordinat setinde yoktur; yüz tanıma/ifade analizi desteklenmez.
+- Eğitim/doğrulama/test kişileri ayrıdır (31/6/6).
+- İlk modelde %85 doğruluk ve 0,80 Macro F1 hedefleri karşılanmamış, ikinci CNN + BiLSTM modelinde bu iki çevrimdışı hedef karşılanmıştır (%88,71 ve 0,8896).
+- %65 güven eşiği doğrulama üzerinde seçilmiş aday eşiktir; kapalı sınıf testinde kabul edilen tahminlerde doğruluk %80,92, kapsama %61,29. İkinci modelde aynı eşik için kabul edilen tahminlerin doğruluğu %92,92 ve kapsama %91,13. Eşikli doğruluk genel doğruluk değildir. İkinci test aynı test kümesinde karşılaştırmalı/keşifsel değerlendirmedir; canlı kamera başarısını göstermez.
+- Ham kamera görüntülerinin saklanmaması tasarım gereksinimidir; canlı sistemde ayrıca doğrulanır.
+
+## Sonuç kayıtları
+
+[İlk gerçek deney: 25.12.2026](results/baseline_2026-12-25/README.md) — ölçümler, eğitim geçmişi, sınıflandırma raporu, sözlük ve model yapılandırması, grafikler ve etiket kaynakları. Sonuç dosyaları kullanıcının Colab'dan indirdiği gerçek ZIP'ten alınmıştır; sonradan uydurulmuş sonuç yoktur.
+
+[İyileştirilmiş modelin gerçek deneyi: 25.12.2026](results/improved_2026-12-25/README.md) — ikinci modelin Colab ZIP paketinden alınan sonuçlar, grafikler ve deney yapılandırması. Fazlar 2–3 tamamlanmıştır; Faz 4 canlı kamera entegrasyonu beklemektedir.

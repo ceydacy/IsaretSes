@@ -1,5 +1,13 @@
 # Faz 1 — Veri seti kararı ve erişim planı
 
+## Nihai karar ve doğrulama (25.12.2026)
+
+Seçilen kaynak **OpenHands AUTSL**, Zenodo v7 (DOI: [10.5281/zenodo.6674324](https://doi.org/10.5281/zenodo.6674324)). Akademik ve ticari olmayan prototip kullanımı; özgün AUTSL koşulları ayrıca geçerlidir. Veri arşivi anılan kaynaktan indirildi ve MD5 doğrulaması başarılı oldu. 36.302 koordinat örneği gerçek etiketlerle birebir eşlendi; 226 sınıf, 43 farklı kişi, resmi 31/6/6 kişi ayrımı doğrulandı. 15 günlük iletişim işareti seçildi ve 2.401 örnek ön işlemden geçirildi. İlk LSTM ve CNN + BiLSTM iyileştirme deneyleri tamamlandı; [deney ve gerçek ölçümler](phase3_training.md). Ham veri ve model ağırlıkları açık depoda paylaşılmaz.
+
+**Kesin sözlük:** Selam, Hoşça kal, Teşekkür, Özür dilemek, Evet, Hayır, Tamam, Yardım, Nasıl, Nerede, Ben, Sen, Yemek, İçmek, Tuvalet. Resmi sözlükte Merhaba ve Su ayrı sınıf olarak yer almadığı için seçime eklenmedi.
+
+Aşağıdaki 23–24 Aralık tarihli içerik, alternatifleri değerlendirme sürecinin tarihsel kaydıdır; bekleyen işaretler o tarihteki durumu yansıtır, 25 Aralık güncel kararını geçersiz kılmaz.
+
 **Durum (24.12.2026):** Ekip, TurkSign446 araştırmacısının devam eden çalışma nedeniyle şu anda veri paylaşamadığını bildirdi. AUTSL Mini, Kaggle'daki bir alternatif aday olarak incelendi; erişim ve kaynak kullanım koşulları henüz netleşmedi. Gerçek veri indirilmedi; sınıf seçimi, envanter ve eğitim bekliyor.
 
 ## Karşılaştırma
@@ -68,3 +76,4 @@ Onaylanmış 15 gerçek sınıf ID'siyle yeniden çalıştırırken `--class-ids
 - [ ] Gerçek veri envanteri başarılı.
 
 Gerçek veriye dayalı Faz 2'ye geçiş koşulu: yukarıdaki bekleyen maddeler tamamlanmalı; [kamera prototipi](phase1_camera.md) paralel geliştirilebilir. %85 doğruluk, 0,80 Macro F1 ve 500 ms gecikme ölçülmemiş proje hedefleridir.
+

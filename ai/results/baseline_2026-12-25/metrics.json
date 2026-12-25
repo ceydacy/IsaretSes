@@ -1,0 +1,22 @@
+{
+  "test_accuracy": 0.6653225806451613,
+  "test_macro_f1": 0.6463039445169901,
+  "test_samples": 248,
+  "validation_threshold_candidate": 0.65,
+  "protocol": "AUTSL archive signer-independent split",
+  "signer_counts": {
+    "train": 31,
+    "val": 6,
+    "test": 6
+  },
+  "sample_counts": {
+    "train": 1857,
+    "val": 296,
+    "test": 248
+  },
+  "skipped": 0,
+  "accuracy_target_met": false,
+  "macro_f1_target_met": false,
+  "test_coverage": 0.6129032258064516,
+  "test_accepted_accuracy": 0.8092105263157895
+}

@@ -259,3 +259,9 @@ Thumbs.db
 
 # Log dosyaları
 *.log
+
+# Yerel AUTSL veri/model paketleri (dağıtım izni olmadan paylaşılmaz)
+AUTSL.zip
+AUTSL.part
+isaretses_model_results.zip
+results_v2_*_paket.zip
