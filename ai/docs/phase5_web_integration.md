@@ -1,0 +1,82 @@
+# Faz 5 — Yapay zekâ, web ve seslendirme entegrasyonu
+
+**25.12.2026 | İşaretSes — Bartın Üniversitesi**
+
+## Durum ve sorumluluk
+
+Bu dal, ana daldaki backend ve frontend çalışması ile Ceyda Çay'ın feature/ai dalındaki eğitim ve canlı çıkarım kodunu birleştirir. Ana dal doğrudan değiştirilmez. Ali Sadi Akkuş (backend) ve Sefa İçbudak (frontend) birlikte entegrasyon kabulünü kontrol etmelidir.
+
+- Ceyda: model paketi ve gerçek model çıkarımı, 15 işaret doğrulaması.
+- Ali Sadi: tam Flask/MySQL uygulamasında API, yetki, hata yönetimi ve veritabanı regresyon testleri.
+- Sefa: kamera, başlangıç/bitiş, belirsiz çıktı, Türkçe ses, mobil görünüm ve erişilebilirlik.
+
+## Akış
+
+Tarayıcı kamerası → MediaPipe Holistic (33 vücut, 21 sol el, 21 sağ el) → geçici koordinat/güven tamponu → POST /api/predict → eğitimde kullanılan 30 × 225 ön işleme → gerçek v2 CNN+BiLSTM → Türkçe etiket veya Belirsiz → isteğe bağlı Türkçe tarayıcı sesi.
+
+- GET /api/model/status gerçek paketin yüklenip ısındığını denetler. Model yoksa ready=false, tahmin endpoint'i 503 MODEL_NOT_READY; geçersiz veri 400 INVALID_LANDMARKS. Eşik 0,65. 10–179 kare manuel yakalama, en çok 8 saniye; sınırda iptal.
+- Konfigürasyon ve model yalnız kullanıcının yerel paketinden yüklenir, model ağırlığı GitHub'a eklenmez.
+- Tarayıcıda MediaPipe Holistic için sabit sürümlü jsDelivr varlıkları kullanılır. İlk açılışta internet gerekir; veri seti çıkarımına yakın modelComplexity=2 kullanılır. Kaynak: https://www.npmjs.com/package/@mediapipe/holistic . Yerel üçüncü taraf varlık dağıtımı üretim aşamasına bırakılmıştır.
+- Ham kamera görüntüsü tarayıcıda işlenir; uygulama sunucusuna yalnız koordinat ve güven dizileri iletilir. Kod bunları diske/veritabanına kaydetmez. Koordinatlar da kişisel veri potansiyeli taşıdığından yalnız yetkili yerel deneme, bilgilendirme ve uygun koruma altında kullanılmalıdır. Gerçek kullanıcı yayını için HTTPS, güvenlik ve üçüncü taraf bağımlılık değerlendirmesi gerekir.
+- Türkçe ses cihazın ses motoruna bağlıdır. Türkçe ses yoksa yazılı sonuç korunur; tarayıcı ses hizmetinin yerel/uzak çalışması cihaz ayarına bağlıdır. Eşik açık-küme garantisi değildir.
+- İstek-sonuç süresi ağ, sunucu ve tarayıcı yanıt işleme süresinin yaklaşık ölçümüdür; fiziksel işaret bitiminden ses çıkışına kadar tam gecikme ölçümü değildir.
+
+## Windows — veritabanı olmadan aynı tanıma ekranını test etme
+
+Önce proje klasörüne girin. Yerel değişiklikler varsa silmeyin, ekip ile birlikte koruyun.
+
+```cmd
+git status --short
+git fetch origin
+git switch -c feature/ai-phase5 --track origin/feature/ai-phase5
+.venv\Scripts\activate
+python -m unittest ai.scripts.test_web_model_service -v
+python -m ai.scripts.web_demo --bundle "%USERPROFILE%\Downloads\results_v2_20261225_161807_paket.zip"
+```
+
+Dal zaten yerelde varsa `git switch feature/ai-phase5` ve `git pull --ff-only origin feature/ai-phase5` kullanın. Önceden çalışan Python ortamını koruyun. Flask veya Flask-WTF eksikse mevcut ortamın sürüm ve bağımlılıklarını kontrol ederek ilgili backend gereksinimlerini kurun; TensorFlow sürümünü rastgele güncellemeyin.
+
+Tarayıcı: http://127.0.0.1:5001/ . Kamerayı başlatın, izin verin. Model ve algılama hazır olduğunda İşareti Başlat, tek işaret yapın, İşareti Bitir. Tahmin kabul edilirse Türkçe kelime ve güven gösterilir. Türkçe Seslendir ile ses deneyin. Ctrl+C sunucuyu kapatır. Bu yerel test ekranı tam kayıt/üyelik/veritabanı uygulamasının yerine geçmez.
+
+## Tam ekip uygulaması
+
+Backend kılavuzundaki MySQL, .env, migration, seed ve requirements-backend kurulumunu tamamlayın. Mevcut AI ortamı ve backend bağımlılıkları birlikte uyumlu olmalıdır. CMD:
+
+```cmd
+set "MODEL_BUNDLE=%USERPROFILE%\Downloads\results_v2_20261225_161807_paket.zip"
+python run.py
+```
+
+Uygulamanın yazdırdığı yerel URL'de Canlı Tanıma sayfasını açın. Paket tanımsızsa diğer backend işlevleri çalışmaya devam eder ve model hazır değil bilgisi gösterilir. Paket yüklenemezse önce Faz 4 --check komutunu çalıştırıp sorunu çözün ve sunucuyu yeniden başlatın. Model yükleme yalnız ilk erişimde yapılır.
+
+## Otomatik test kaydı
+
+```text
+python -m unittest ai.scripts.test_live_inference ai.scripts.test_web_model_service -v
+28 test: 24 başarılı, 4 atlandı (Flask/Flask-WTF mevcut değil).
+node --test tests/test_landmarks.cjs
+3 başarılı, 0 başarısız.
+node --check frontend/static/js/recognition.js
+Başarılı.
+Python syntax compilation: başarılı.
+```
+
+Testler sentetik landmark veya sahte motor kullanır; gerçek web kamera doğruluğu, MySQL ve ses doğrulaması değildir. Flask bağımlılıkları mevcut ekip bilgisayarında dört atlanan test yeniden çalıştırılmalıdır.
+
+## Kabul listesi (henüz doğrulanmadı)
+
+- [ ] Gerçek paketle sunucu açılır; /api/model/status hazırdır.
+- [ ] 4 Flask sözleşme testi başarıyla çalışır.
+- [ ] Kamera izni ve MediaPipe açılır, kapatırken akış serbest kalır.
+- [ ] Bilinen işaretler, sınıf dışı hareketler, eksik omuz/el, kısa yakalama test edilir.
+- [ ] Metin, belirsizlik ve Türkçe ses (varsa) çalışır. Temizleme sırasında eski istek sonucu gösterilmez.
+- [ ] Tam Flask/MySQL uygulamasının backend testleri ayrı test veritabanında çalıştırılır.
+- [ ] Mobil/tarayıcı ve erişilebilirlik kontrolü yapılır.
+- [ ] Ham görüntü veya koordinat kalıcı kaydı olup olmadığı gözlenir.
+- [ ] Gerçek işaret doğruluğu, gecikme, gönüllü testi ve memnuniyet planı tamamlanır.
+
+Bu kayıt yapılan geliştirme ve gerçek testleri ayırır; Faz 5 kod entegrasyonu hazırlanmış, gerçek uçtan uca kabul henüz tamamlanmamıştır.
+
+## Sözlük ve eğitim içeriği (ortak ekip işi)
+
+Ana dalın database/seed_data.json dosyasındaki 15 başlangıç kelimesi henüz güncel 15 model sınıfıyla eşleşmiyor ve açıklamalar DEMO olarak işaretli. Tanıma ekranında gerçek modelin 15 etiketi listelenmiştir; seed kayıtları, model_label/is_recognizable alanları, eğitim içerikleri ve mini quiz soruları TİD uzmanı ile doğrulanarak ekip tarafından uyumlanmalıdır. Demo kayıtları doğrulanmış TİD eğitimi olarak sunulmamalıdır.

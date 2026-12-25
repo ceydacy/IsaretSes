@@ -97,7 +97,7 @@ Alanlar: `email`, `password`
 
 | HTTP | error_code | Anlamı |
 |---|---|---|
-| 400 | `VALIDATION_ERROR` | Eksik alan |
+| 400 | `VALIDATION_ERROR`, `INVALID_LANDMARKS` | Eksik alan |
 | 401 | `INVALID_CREDENTIALS` | E-posta veya parola hatalı |
 | 403 | `ACCOUNT_DISABLED` | Hesap pasif |
 | 429 | `TOO_MANY_REQUESTS` | 15 dakikada 5 hatalı deneme; bekleme süresi (sn) `Retry-After` başlığında |
@@ -192,12 +192,15 @@ yapılmadan gönderilen geri bildirim anonimdir. Aynı IP saatte 20 geri bildiri
 
 ## Yapay zekâ
 
-Eğitilmiş ve doğrulanmış model henüz yok (Faz 5). Uydurma tahmin döndürülmez.
+Faz 5 entegrasyon dalı, yerel v2 model paketiyle gerçek tahmin yapar. Model tanımlı veya yüklenebilir değilse önceki güvenli davranış korunur; uydurma tahmin yoktur.
 
-| Metot | Adres | Şu anki yanıt |
+| Metot | Adres | Yanıt |
 |---|---|---|
-| GET | `/api/model/status` | **200** `{ "ready": false }` |
-| POST | `/api/predict` | **503** `MODEL_NOT_READY` |
+| GET | `/api/model/status` | **200** `data.ready`; model hazırsa eşik ve sınıf sayısı |
+| POST | `/api/predict` | **200** gerçek tahmin veya belirsizlik; **400** INVALID_LANDMARKS; **503** MODEL_NOT_READY veya MODEL_ERROR |
+
+İstek JSON gövdesi yalnız `keypoints` (N × 75 × 2/3) ve `confidences` (N × 75) alanlarıdır. En çok 180 kare, 1 MB istek sınırı, güven 0–1. Kabul edilen tahminin `data.word` alanı Türkçe etikettir; belirsizde null. [Ayrıntılı sözleşme](../ai/docs/phase4_api_contract.md), [çalıştırma ve kabul](../ai/docs/phase5_web_integration.md). Postman'deki hazır-değil senaryosu model tanımsızken geçerlidir.
+
 
 ## Yönetici
 
@@ -248,4 +251,5 @@ paylaşmayın. İstekleri sırayla çalıştırın.
 | 415 | `UNSUPPORTED_MEDIA_TYPE` |
 | 429 | `TOO_MANY_REQUESTS` |
 | 500 | `INTERNAL_ERROR` |
-| 503 | `DATABASE_UNAVAILABLE`, `MODEL_NOT_READY`, `SERVICE_UNAVAILABLE` |
+| 503 | `DATABASE_UNAVAILABLE`, `MODEL_NOT_READY`, `MODEL_ERROR`, `SERVICE_UNAVAILABLE` |
+

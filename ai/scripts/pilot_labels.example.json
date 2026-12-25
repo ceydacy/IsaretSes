@@ -1,0 +1,11 @@
+{
+  "verified": false,
+  "source": "",
+  "labels": [
+    {"id": "merhaba", "word_tr": "Merhaba"},
+    {"id": "tesekkur", "word_tr": "Teşekkür ederim"},
+    {"id": "evet", "word_tr": "Evet"},
+    {"id": "hayir", "word_tr": "Hayır"},
+    {"id": "su", "word_tr": "Su"}
+  ]
+}

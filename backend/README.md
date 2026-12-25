@@ -91,3 +91,8 @@ veritabanında çalışmazlar.
 Bilinen sınırlar: İstek sayaçları uygulamanın belleğindedir; yeniden başlatınca
 sıfırlanır ve birden çok sunucu işlemi arasında paylaşılmaz. Faz 7'de sunucu seçilirken
 bu ve proxy arkasında gerçek IP adresinin alınması ele alınacaktır.
+
+
+## Faz 5 model bağlantısı — entegrasyon dalı
+
+Önceden yalnız hazır-değil yanıtı döndüren model endpoint'i artık yerel v2 paketini kullanabilen bir ortak servis ile bağlanmıştır. MySQL kurulumunu gerektirmeyen aynı tanıma ekranı ve tam uygulama yönergeleri: [Faz 5 entegrasyon kılavuzu](../ai/docs/phase5_web_integration.md). Gerçek Flask/MySQL ve tarayıcı kabul testi henüz tamamlanmadı.

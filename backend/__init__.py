@@ -31,7 +31,10 @@ def create_app(config_name=None):
     from backend.errors import register_error_handlers
     from backend.routes import register_blueprints
 
+    from ai.scripts.web_model_service import init_prediction
+    init_prediction(app)
     register_blueprints(app)
     register_error_handlers(app)
     register_commands(app)
     return app
+
