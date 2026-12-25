@@ -69,7 +69,7 @@ Ceyda Çay tarafından bildirilen arayüz çıktısı:
 | İstek-sonuç süresi | 50 ms |
 | Deneme sayısı | 1 |
 
-Bu sonuç yeni web sürümünün tahmin ürettiğine ilişkin işlevsel gözlemdir. Beklenen gerçek işaret etiketi ve çalışma modu (graph/eager) ayrıca teyit edilmedi; güven skoru sınıflandırma doğruluğu değildir. Bu tek istek-sonuç süresi 500 ms altındadır; önceki 684 ms tek gözleminden düşüktür, fakat koşullar eşleştirilmediğinden ölçülen fark genellenebilir hızlanma olarak sunulmaz. Fiziksel işaret bitimi/ekran/ses çıkışı dahil uçtan uca hedefi ve 10 denemelik tarayıcı testi henüz doğrulanmadı. Kişisel veri veya kamera görüntüsü saklanmadı; bu kayıtta yalnız kullanıcının bildirdiği teknik sonuç yer alır.
+Bu sonuç yeni web sürümünün tahmin ürettiğine ilişkin işlevsel gözlemdir. Beklenen gerçek işaret etiketi ve çalışma modu (graph/eager) ayrıca teyit edilmedi; güven skoru sınıflandırma doğruluğu değildir. Bu tek istek-sonuç süresi 500 ms altındadır; önceki 684 ms tek gözleminden düşüktür, fakat koşullar eşleştirilmediğinden ölçülen fark genellenebilir hızlanma olarak sunulmaz. Fiziksel işaret bitimi/ekran/ses çıkışı dahil uçtan uca hedefi ve 10 denemelik tarayıcı testi henüz doğrulanmadı. Bu rapora kişisel veri veya kamera görüntüsü eklenmedi; yalnız kullanıcının bildirdiği teknik sonuç yer alır. Normal kullanımda veri saklamama gereksinimi ayrıca denetlenecektir.
 
 ## 4. Gönüllülük ve kullanılabilirlik
 
