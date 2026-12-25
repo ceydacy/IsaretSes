@@ -41,3 +41,11 @@ textarea:focus-visible,
         scroll-behavior: auto !important;
     }
 }
+
+/* Windows Yüksek Kontrast / Forced Colors desteği */
+@media (forced-colors: active) {
+    .is-card,
+    .btn-accent {
+        border: 1px solid ButtonText;
+    }
+}
