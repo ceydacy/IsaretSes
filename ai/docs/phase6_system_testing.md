@@ -54,6 +54,8 @@ Boş deneme tablosu: [live_trials_template.csv](test_templates/live_trials_templ
 
 ## 3. Gecikme
 
+Gerçek modeli sentetik landmark dizileriyle ölçen [otomatik performans aracı ve çalıştırma kılavuzu](phase6_performance_benchmark.md) hazırlandı. `python -m unittest ai.scripts.test_benchmark_performance -v` ile 5 yeni araç testi başarılı; gerçek cihaz süreleri henüz bekleniyor. Yerel API benchmark'ı ve gerçek tarayıcı ölçümü ayrı kaydedilecektir.
+
 İlk gerçek yerel web denemesinde istek-sonuç süresi 684 ms görüldü. Bu değer tek örnektir ve 500 ms hedefinin altında değildir. Önce model hazırken birkaç ısınma denemesi yapın (ayrı işaretleyin), ardından en az 10 gerçek işlem süresi kaydedin; ortalama, medyan ve p95'i hesaplayın. Cihaz, tarayıcı, model sürümü ve internet koşulu gibi kişisel olmayan bağlamı raporlayın. Hedef, hareket tamamlandıktan sonra çıktı gecikmesidir; arayüzde gösterilen yalnız istek-sonuç süresi olduğundan kullanıcı eylemi/işaret bitimi ile metnin ve sesin çıkışı arasındaki süreyi ayrıca uygun yöntemle ölçün. Tam ölçüm olmadan hedefe ulaşıldığını iddia etmeyin. Ölçüm varsa manuel tuşa basma ile gerçek fiziksel işaret bitiminin farklı olduğunu belirtin.
 
 ## 4. Gönüllülük ve kullanılabilirlik
