@@ -11,8 +11,9 @@ Python 3.11.9, Flask, SQLAlchemy ve MySQL 8.4 ile geliştirilen REST API.
 | 0 | Çalışma ortamı, Flask başlangıcı, `/api/health` | Tamamlandı |
 | 1 | Veritabanı, modeller, migration, testler | Tamamlandı |
 | 2 | Kayıt, giriş, yetkilendirme | Tamamlandı |
-| 3 | REST API ve içerik yönetimi | Başlanmadı |
-| 5 | Yapay zekâ modeli entegrasyonu | Eğitilmiş model bekleniyor |
+| 3 | REST API, içerik yönetimi, yönetici API'leri | Tamamlandı |
+| 4 | Sayfalar ve frontend bağlantısı | Tamamlandı; ekipçe gözden geçirilecek |
+| 5 | Yapay zekâ modeli entegrasyonu | Doğrulanmış model bekleniyor |
 
 ## Kurulum (Windows, CMD)
 
@@ -69,9 +70,10 @@ veritabanında çalışmazlar.
 | `cli.py` | `flask seed-demo` ve `flask create-admin` komutları |
 | `models/` | Her tablo için bir SQLAlchemy modeli |
 | `routes/` | Blueprint'ler (URL adresleri) |
-| `services/auth_service.py` | Kayıt ve giriş kuralları |
+| `services/` | Kayıt/giriş, mini test puanlama ve yönetici işlemlerinin kuralları |
 | `utils/validators.py` | Gelen verilerin doğrulanması |
-| `utils/decorators.py` | `@admin_required` yetki kontrolü |
+| `utils/serializers.py` | Modellerin hangi alanlarının API'ye gönderileceği |
+| `utils/pagination.py` | Listelerin sayfalanması |
 | `utils/exceptions.py` | JSON yanıta çevrilen hata sınıfları |
 | `utils/responses.py` | Ortak başarı ve hata yanıtları |
 
@@ -81,7 +83,9 @@ veritabanında çalışmazlar.
 - İstekteki `role` alanı yok sayılır; her yeni kayıt `user` rolüyle açılır.
 - Hatalı parola ve kayıtsız e-posta aynı yanıtı alır.
 - Aynı IP ve e-posta için 15 dakikada 5 hatalı girişten sonra beklemek gerekir.
-- Pasife alınan hesabın açık oturumu da geçersiz olur. Oturum 8 saat sürer.
+- Bütün `/api/admin` adresleri tek bir yerde (`routes/admin.py`, `require_admin`) korunur.
+- Mini test puanı sunucuda hesaplanır; doğru cevaplar test bitmeden gönderilmez.
+- Pasife alınan veya parolası değişen hesabın eski oturumları geçersiz olur. Oturum 8 saat sürer.
 - Çerez `HttpOnly` ve `SameSite=Lax`; yayında ayrıca `Secure` (yalnızca HTTPS).
 
 Bilinen sınırlar: İstek sayaçları uygulamanın belleğindedir; yeniden başlatınca

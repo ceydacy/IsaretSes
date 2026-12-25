@@ -1,6 +1,7 @@
 # Veritabanı Tasarımı
 
-MySQL 8.4 LTS, InnoDB, `utf8mb4`, `utf8mb4_turkish_ci` (Türkçe sıralama).
+MySQL 8.4 LTS, InnoDB, `utf8mb4`, `utf8mb4_turkish_ci` (Türkçe sıralama; XAMPP'teki
+MariaDB'de de bulunur). `users.email` genel kuralla (`utf8mb4_unicode_ci`) karşılaştırılır.
 Tarihler UTC olarak saklanır.
 
 ```mermaid
@@ -47,4 +48,4 @@ Proje planındaki yedi tablo ve sütunları değişmedi. Eklenenler: yukarıdaki
 - ER diyagramı akademik rapordaki diyagramla karşılaştırılmalı (rapor depoda yok).
 - `signs.model_label` değerleri Ceyda'nın modelindeki sınıf etiketleriyle aynı olmalı.
 - Demo kategorileri: `selamlasma`, `nezaket`, `ihtiyac` (Sefa'nın sözlük sayfasından)
-  ve `genel`. Sözlük filtresinde `genel` seçeneği henüz yok.
+  ve `genel`. Sözlük filtresi kategorileri API'den alır.

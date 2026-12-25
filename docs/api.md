@@ -1,6 +1,6 @@
 # API Dokümantasyonu
 
-Yerel adres: `http://127.0.0.1:5000`. Bu belge yalnızca çalışan endpoint'leri içerir.
+Yerel adres: `http://127.0.0.1:5000`. Bu belge çalışan bütün endpoint'leri içerir.
 
 ## Yanıt biçimi
 
@@ -55,7 +55,9 @@ const result = await response.json();
 if (result.success) token = result.data.csrf_token; // girişte token yenilenir
 ```
 
-Çıkıştan sonra token yeniden alınmalıdır.
+Çıkıştan sonra token yeniden alınmalıdır. Sitenin kendi sayfalarında token,
+`base.html` içindeki `<meta name="csrf-token">` etiketinden okunur ve `js/api.js`
+tarafından isteklere otomatik eklenir.
 
 ## GET /api/auth/csrf-token
 
@@ -110,6 +112,128 @@ Yönlendirmeyi frontend yapar.
 
 **200** `data`: `{ "user": { ... } }` · **401** giriş yapılmamış
 
+## PATCH /api/auth/me
+
+Giriş gerektirir. Gövde: `{ "full_name": "Yeni Ad" }`. Diğer alanlar yok sayılır.
+
+## POST /api/auth/change-password
+
+Giriş gerektirir. Gövde: `{ "current_password": "...", "new_password": "..." }`
+
+**200** `data`: `{ "csrf_token": "..." }`. Diğer cihazlardaki oturumlar kapanır.
+
+## Sözlük
+
+`/api/dictionary` adresi `/api/signs` ile aynı yanıtı verir.
+
+| Metot | Adres | Açıklama |
+|---|---|---|
+| GET | `/api/signs` | Yayındaki kelimeler |
+| GET | `/api/signs/{id}` | Kelime ayrıntısı: `data.sign` |
+
+Filtreler: `search` (veya `q`), `category`, `recognizable=1`, `page`, `per_page` (en fazla 100)
+
+```json
+{
+  "items": [{
+    "id": 1, "word": "Merhaba", "category": "selamlasma", "description": "",
+    "media_url": null, "is_recognizable": false, "source_url": null, "license_info": null
+  }],
+  "count": 1, "total": 1, "page": 1, "pages": 1,
+  "categories": ["selamlasma"]
+}
+```
+
+## Eğitim ve mini test
+
+| Metot | Adres | Giriş | `data` |
+|---|---|---|---|
+| GET | `/api/lessons` | Hayır | `{ "lessons": [...] }` |
+| GET | `/api/lessons/{id}` | Hayır | `{ "lesson": { ..., "content": "..." } }` |
+| GET | `/api/lessons/{id}/questions` | Evet | `{ "lesson_id", "lesson_title", "questions": [...] }` |
+| POST | `/api/lessons/{id}/submit` | Evet | Aşağıda |
+| GET | `/api/attempts/me` | Evet | Sayfalı test geçmişi |
+
+`/api/quiz/{id}` ve `/api/quiz/{id}/submit` adresleri de soru alma ve gönderme için
+kullanılabilir. Yayınlanmamış dersler 404 döner. Sorularla birlikte doğru cevap
+gönderilmez.
+
+Test gönderme gövdesi soru numarası → seçenek biçimindedir. Boş bırakılan soru yanlış
+sayılır; puanı sunucu hesaplar.
+
+```json
+{ "answers": { "12": "A", "13": "C" } }
+```
+
+**201** `data`:
+
+```json
+{
+  "id": 5, "lesson_id": 1, "lesson_title": "...",
+  "total_questions": 2, "correct_answers": 1, "score": 50.0,
+  "completed_at": "2027-01-15T11:00:00Z",
+  "results": [{
+    "question_id": 12, "selected": "A", "correct_option": "A",
+    "is_correct": true, "explanation": "..."
+  }]
+}
+```
+
+## Etkinlikler ve geri bildirim
+
+| Metot | Adres | Açıklama |
+|---|---|---|
+| GET | `/api/events` | `{ "events": [...] }`; filtre: `status=planned\|completed\|cancelled` |
+| GET | `/api/events/{id}` | `{ "event": {...} }` |
+| POST | `/api/feedback` | `{ "rating": 1-5, "comment": "isteğe bağlı" }` |
+
+Bütün tarihler UTC olarak döner (`Z` ile biter); tarayıcı yerel saate çevirir. Giriş
+yapılmadan gönderilen geri bildirim anonimdir. Aynı IP saatte 20 geri bildirim gönderebilir.
+
+## Yapay zekâ
+
+Eğitilmiş ve doğrulanmış model henüz yok (Faz 5). Uydurma tahmin döndürülmez.
+
+| Metot | Adres | Şu anki yanıt |
+|---|---|---|
+| GET | `/api/model/status` | **200** `{ "ready": false }` |
+| POST | `/api/predict` | **503** `MODEL_NOT_READY` |
+
+## Yönetici
+
+`/api/admin` altındaki her adres giriş yapmamış kullanıcıya **401**, yönetici olmayana
+**403** döner. Listeler sayfalıdır (`page`, `per_page`) ve `search` destekler.
+
+| Kaynak | Liste | Ekle | Güncelle | Kaldır |
+|---|---|---|---|---|
+| `users` | GET | - | PATCH `{ "is_active": false }` | - |
+| `signs` | GET | POST | PUT `/{id}` | DELETE: pasife alır |
+| `lessons` | GET | POST | PUT `/{id}` | DELETE: siler; test sonucu varsa yayından kaldırır |
+| `questions` | GET (`lesson_id` filtresi) | POST | PUT `/{id}` | DELETE: siler |
+| `events` | GET | POST | PUT `/{id}` | DELETE: siler |
+| `feedback` | GET (`status` filtresi) | - | PATCH `{ "status": "reviewed" }` | - |
+
+PUT kaydın tamamını değiştirir: gönderilmeyen isteğe bağlı alanlar boşalır.
+
+| Kaynak | Zorunlu alanlar | İsteğe bağlı alanlar |
+|---|---|---|
+| `signs` | `word`, `category` | `description`, `media_url`, `model_label`, `is_recognizable`, `source_url`, `license_info`, `is_active` |
+| `lessons` | `title`, `content` | `description`, `difficulty`, `media_url`, `is_published` |
+| `questions` | `lesson_id`, `question_text`, `option_a`-`option_d`, `correct_option` | `sign_id`, `explanation` |
+| `events` | `title`, `event_date` | `description`, `location`, `status` |
+
+- `is_recognizable: true` için `model_label` zorunludur.
+- `event_date` ISO 8601 biçimindedir; saat dilimi yazılmazsa Türkiye saati sayılır.
+- Tarihi gelmemiş etkinlik `completed` yapılamaz.
+- Yönetici kendi hesabını pasife alamaz (409).
+
+## Postman
+
+[postman_collection.json](postman_collection.json) dosyasını Postman'de **Import** ile
+açın. CSRF token her istekte otomatik alınır. Yönetici klasörü için koleksiyonun
+**Variables** sekmesine kendi yönetici e-posta ve parolanızı yazın; dolu hâlini
+paylaşmayın. İstekleri sırayla çalıştırın.
+
 ## Ortak hata kodları
 
 | HTTP | error_code |
@@ -124,6 +248,4 @@ Yönlendirmeyi frontend yapar.
 | 415 | `UNSUPPORTED_MEDIA_TYPE` |
 | 429 | `TOO_MANY_REQUESTS` |
 | 500 | `INTERNAL_ERROR` |
-| 503 | `DATABASE_UNAVAILABLE`, `SERVICE_UNAVAILABLE` |
-
-Planlanan diğer endpoint'ler geliştirildikçe eklenecektir.
+| 503 | `DATABASE_UNAVAILABLE`, `MODEL_NOT_READY`, `SERVICE_UNAVAILABLE` |
