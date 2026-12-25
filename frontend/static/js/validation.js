@@ -1,129 +1,246 @@
-/* İşaretSes Form Doğrulama ve Şifre Görünürlüğü Modülü */
-(() => {
-    function setFieldError(input, message) {
-        if (!input) return;
-        input.classList.add("is-invalid");
-        input.classList.remove("is-valid");
-        input.setAttribute("aria-invalid", "true");
+/*
+ * İşaretSes — Form Doğrulama ve Parola Görünürlüğü Modülü (validation.js)
+ * login.html ve register.html formlarında istemci tarafı doğrulama yapar.
+ * Güvenlik Notu: Parolalar hiçbir zaman tarayıcı depolamasında (localStorage/sessionStorage)
+ * veya konsol çıktılarında saklanmaz.
+ * Gerçek kimlik doğrulama istekleri Faz 3'te Backend API'ye bağlanacaktır.
+ */
 
-        let feedback = input.parentElement?.querySelector(".invalid-feedback");
-        if (!feedback) {
-            feedback = document.createElement("div");
-            feedback.className = "invalid-feedback";
-            input.insertAdjacentElement("afterend", feedback);
+(function () {
+    "use strict";
+
+    const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function setFieldValidity(input, isValid, customMessage) {
+        if (!input) {
+            return;
         }
-        feedback.textContent = message;
+        input.classList.toggle("is-valid", isValid);
+        input.classList.toggle("is-invalid", !isValid);
+        input.setAttribute("aria-invalid", String(!isValid));
+
+        if (typeof customMessage === "string") {
+            input.setCustomValidity(isValid ? "" : customMessage);
+        }
     }
 
-    function clearFieldError(input) {
-        if (!input) return;
-        input.classList.remove("is-invalid");
-        input.removeAttribute("aria-invalid");
-        const feedback = input.parentElement?.querySelector(".invalid-feedback");
-        if (feedback) feedback.textContent = "";
+    function showFeedback(container, message, type = "info") {
+        if (!container) {
+            return;
+        }
+        const allowedTypes = ["success", "danger", "warning", "info"];
+        const alertType = allowedTypes.includes(type) ? type : "info";
+        container.className = `alert alert-${alertType}`;
+        container.textContent = message;
     }
 
-    function validateForm(form) {
-        let valid = true;
-        const inputs = Array.from(form.querySelectorAll("input, select, textarea"));
+    function clearFeedback(container) {
+        if (!container) {
+            return;
+        }
+        container.className = "alert d-none";
+        container.textContent = "";
+    }
 
-        inputs.forEach((input) => {
-            if (input.disabled || input.type === "hidden") return;
-            clearFieldError(input);
+    function setupPasswordToggle(buttonId, inputId) {
+        const button = document.getElementById(buttonId);
+        const input = document.getElementById(inputId);
+        if (!button || !input) {
+            return;
+        }
 
-            const value = (input.value || "").trim();
-            const type = input.getAttribute("type");
+        button.addEventListener("click", () => {
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            button.setAttribute("aria-pressed", String(isHidden));
+            button.setAttribute("aria-label", isHidden ? "Parolayı gizle" : "Parolayı göster");
 
-            if (input.hasAttribute("required") && !value) {
-                setFieldError(input, "Bu alanın doldurulması zorunludur.");
-                valid = false;
+            const icon = button.querySelector("i");
+            if (icon) {
+                icon.classList.toggle("bi-eye", !isHidden);
+                icon.classList.toggle("bi-eye-slash", isHidden);
+            }
+        });
+    }
+
+    function validateEmail(input) {
+        const value = (input.value || "").trim();
+        const ok = EMAIL_REGEX.test(value);
+        setFieldValidity(input, ok, "Lütfen geçerli bir e-posta adresi girin.");
+        return ok;
+    }
+
+    function validatePasswordConfirm(passwordInput, confirmInput) {
+        const confirmValue = confirmInput.value || "";
+        const ok = confirmValue.length > 0 && confirmValue === passwordInput.value;
+        setFieldValidity(confirmInput, ok, "Parolalar birbiriyle eşleşmelidir.");
+        return ok;
+    }
+
+    function focusFirstInvalid(form) {
+        const firstInvalid = form.querySelector(".is-invalid");
+        if (firstInvalid) {
+            firstInvalid.focus();
+        }
+    }
+
+    function setupLoginForm() {
+        const form = document.getElementById("loginForm");
+        if (!form) {
+            return;
+        }
+
+        const emailInput = document.getElementById("loginEmail");
+        const passwordInput = document.getElementById("loginPassword");
+        const feedback = document.getElementById("loginFeedback");
+        const submitBtn = form.querySelector("button[type='submit']");
+
+        setupPasswordToggle("toggleLoginPassword", "loginPassword");
+
+        if (emailInput) {
+            emailInput.addEventListener("input", () => {
+                if (emailInput.classList.contains("is-invalid") || emailInput.classList.contains("is-valid")) {
+                    validateEmail(emailInput);
+                }
+            });
+        }
+        if (passwordInput) {
+            passwordInput.addEventListener("input", () => {
+                if (passwordInput.classList.contains("is-invalid") || passwordInput.classList.contains("is-valid")) {
+                    setFieldValidity(passwordInput, passwordInput.value.length > 0);
+                }
+            });
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            clearFeedback(feedback);
+
+            const emailOk = emailInput ? validateEmail(emailInput) : false;
+            const passwordOk = passwordInput ? passwordInput.value.length > 0 : false;
+            if (passwordInput) {
+                setFieldValidity(passwordInput, passwordOk, "Lütfen parolanızı girin.");
+            }
+
+            if (!emailOk || !passwordOk) {
+                showFeedback(feedback, "Lütfen formdaki hatalı alanları düzeltip tekrar deneyin.", "danger");
+                focusFirstInvalid(form);
                 return;
             }
 
-            if (value && type === "email") {
-                const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-                if (!emailOk) {
-                    setFieldError(input, "Geçerli bir e-posta adresi girin.");
-                    valid = false;
-                    return;
+            // Faz 2'de Backend henüz bağlı olmadığı için gerçek oturum açılmaz; açıkça demo uyarısı verilir
+            window.IsaretSes?.setLoading?.(submitBtn, true, "Kontrol ediliyor...");
+            window.setTimeout(() => {
+                window.IsaretSes?.setLoading?.(submitBtn, false);
+                showFeedback(
+                    feedback,
+                    "Form doğrulaması başarılı (Demo modu). Gerçek giriş işlemi Faz 3'te Backend API bağlantısı ile aktifleşecektir.",
+                    "info"
+                );
+                window.IsaretSes?.showToast?.("Giriş formu doğrulandı (Demo modu).", "info");
+            }, 350);
+        });
+    }
+
+    function setupRegisterForm() {
+        const form = document.getElementById("registerForm");
+        if (!form) {
+            return;
+        }
+
+        const nameInput = document.getElementById("registerName");
+        const emailInput = document.getElementById("registerEmail");
+        const passwordInput = document.getElementById("registerPassword");
+        const confirmInput = document.getElementById("registerPasswordConfirm");
+        const privacyCheckbox = document.getElementById("registerPrivacyAccept");
+        const feedback = document.getElementById("registerFeedback");
+        const submitBtn = form.querySelector("button[type='submit']");
+
+        setupPasswordToggle("toggleRegisterPassword", "registerPassword");
+
+        if (nameInput) {
+            nameInput.addEventListener("input", () => {
+                if (nameInput.classList.contains("is-invalid") || nameInput.classList.contains("is-valid")) {
+                    setFieldValidity(nameInput, nameInput.value.trim().length >= 2);
                 }
+            });
+        }
+        if (emailInput) {
+            emailInput.addEventListener("input", () => {
+                if (emailInput.classList.contains("is-invalid") || emailInput.classList.contains("is-valid")) {
+                    validateEmail(emailInput);
+                }
+            });
+        }
+        if (passwordInput && confirmInput) {
+            passwordInput.addEventListener("input", () => {
+                if (passwordInput.classList.contains("is-invalid") || passwordInput.classList.contains("is-valid")) {
+                    setFieldValidity(passwordInput, passwordInput.value.length >= 8);
+                }
+                if (confirmInput.value.length > 0) {
+                    validatePasswordConfirm(passwordInput, confirmInput);
+                }
+            });
+            confirmInput.addEventListener("input", () => {
+                validatePasswordConfirm(passwordInput, confirmInput);
+            });
+        }
+        if (privacyCheckbox) {
+            privacyCheckbox.addEventListener("change", () => {
+                setFieldValidity(privacyCheckbox, privacyCheckbox.checked);
+            });
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            clearFeedback(feedback);
+
+            const nameOk = nameInput ? nameInput.value.trim().length >= 2 : false;
+            const emailOk = emailInput ? validateEmail(emailInput) : false;
+            const passwordOk = passwordInput ? passwordInput.value.length >= 8 : false;
+            const confirmOk = passwordInput && confirmInput
+                ? validatePasswordConfirm(passwordInput, confirmInput)
+                : false;
+            const privacyOk = privacyCheckbox ? privacyCheckbox.checked : false;
+
+            if (nameInput) {
+                setFieldValidity(nameInput, nameOk, "Lütfen adınızı ve soyadınızı girin.");
+            }
+            if (passwordInput) {
+                setFieldValidity(passwordInput, passwordOk, "Parola en az 8 karakter olmalıdır.");
+            }
+            if (privacyCheckbox) {
+                setFieldValidity(privacyCheckbox, privacyOk);
             }
 
-            const minLen = Number(input.getAttribute("minlength") || 0);
-            if (value && minLen > 0 && value.length < minLen) {
-                setFieldError(input, `En az ${minLen} karakter girmelisiniz.`);
-                valid = false;
+            if (!nameOk || !emailOk || !passwordOk || !confirmOk || !privacyOk) {
+                showFeedback(feedback, "Lütfen tüm zorunlu alanları doğru şekilde doldurun.", "danger");
+                focusFirstInvalid(form);
                 return;
             }
 
-            if (input.hasAttribute("data-password-confirm")) {
-                const targetSelector = input.getAttribute("data-password-confirm");
-                const source = form.querySelector(targetSelector) || document.querySelector(targetSelector);
-                if (source && input.value !== source.value) {
-                    setFieldError(input, "Şifreler birbiriyle eşleşmiyor.");
-                    valid = false;
-                }
-            }
-        });
-
-        return valid;
-    }
-
-    function initPasswordToggles() {
-        document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const selector = btn.getAttribute("data-toggle-password");
-                const input = selector ? document.querySelector(selector) : btn.closest(".input-group")?.querySelector("input");
-                if (!input) return;
-
-                const nextType = input.type === "password" ? "text" : "password";
-                input.type = nextType;
-                btn.setAttribute("aria-pressed", String(nextType === "text"));
-            });
+            // Faz 2'de Backend henüz bağlı olmadığı için parola veya kayıt bilgisi saklanmaz
+            window.IsaretSes?.setLoading?.(submitBtn, true, "Kontrol ediliyor...");
+            window.setTimeout(() => {
+                window.IsaretSes?.setLoading?.(submitBtn, false);
+                showFeedback(
+                    feedback,
+                    "Kayıt formu doğrulaması başarılı (Demo modu). Gerçek kullanıcı kaydı Faz 3'te Backend API bağlantısı ile aktifleşecektir.",
+                    "info"
+                );
+                window.IsaretSes?.showToast?.("Kayıt formu doğrulandı (Demo modu).", "info");
+            }, 350);
         });
     }
 
-    function initForms() {
-        document.querySelectorAll("form[data-validate], #loginForm, #registerForm").forEach((form) => {
-            form.setAttribute("novalidate", "novalidate");
-
-            form.addEventListener("submit", async (event) => {
-                const isValid = validateForm(form);
-                if (!isValid) {
-                    event.preventDefault();
-                    const firstInvalid = form.querySelector(".is-invalid");
-                    firstInvalid?.focus();
-                    return;
-                }
-
-                const endpoint = form.getAttribute("data-endpoint");
-                if (endpoint && window.ApiClient) {
-                    event.preventDefault();
-                    const formData = Object.fromEntries(new FormData(form).entries());
-                    const statusEl = form.querySelector("[data-form-status]") || document.querySelector("[data-form-status]");
-                    try {
-                        await window.ApiClient.post(endpoint, formData);
-                        if (statusEl) {
-                            statusEl.className = "alert alert-success mt-3";
-                            statusEl.textContent = "İşlem başarıyla tamamlandı.";
-                        }
-                    } catch (error) {
-                        if (statusEl) {
-                            statusEl.className = "alert alert-danger mt-3";
-                            statusEl.textContent = error.message || "İşlem sırasında bir hata oluştu.";
-                        }
-                    }
-                }
-            });
-
-            form.querySelectorAll("input, select, textarea").forEach((input) => {
-                input.addEventListener("input", () => clearFieldError(input));
-            });
-        });
+    function init() {
+        setupLoginForm();
+        setupRegisterForm();
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-        initPasswordToggles();
-        initForms();
-    });
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
 })();
