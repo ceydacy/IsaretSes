@@ -80,23 +80,50 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.fill();
         });
     }
+    // Shutdown must not hold the UI hostage to a stalled MediaPipe/WASM promise.
+    // This does not cancel a Promise; late callbacks are ignored by session identity.
+    function within(promise, maxMs, signal) {
+        let timeout, abort;
+        return Promise.race([
+            Promise.resolve(promise),
+            new Promise((_, reject) => {
+                abort = () => reject(new Error("Kamera durduruldu."));
+                timeout = setTimeout(() => reject(new Error("MediaPipe zaman aşımı.")), maxMs);
+                if (signal?.aborted) abort();
+                else signal?.addEventListener("abort", abort, {once: true});
+            })
+        ]).finally(() => {
+            clearTimeout(timeout);
+            signal?.removeEventListener("abort", abort);
+        });
+    }
+    async function releaseDetector(detector, inflight) {
+        if (!detector) return;
+        try { await within(inflight, 1000); } catch (_) {}
+        try { await within(Promise.resolve().then(() => detector.close()), 1500); } catch (_) {}
+    }
     async function endSession(message = "Kamera kapalı") {
         const old = session;
-        session = null;
+        if (!old && closing) return;
+        session = null; // Invalidate pending results before touching the camera.
         closing = Boolean(old);
-        cancelCapture();
-        clearResult();
-        window.CameraService.stop();
-        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
-        status(message);
-        update();
-        if (old) {
-            if (old.raf) cancelAnimationFrame(old.raf);
-            try { await old.inflight; } catch (_) {}
-            try { await old.detector.close(); } catch (_) {}
+        try {
+            if (old?.raf) cancelAnimationFrame(old.raf);
+            old?.abort.abort();
+            window.CameraService.stop(); // Release the camera immediately, even if inference stalls.
+            cancelCapture();
+            clearResult();
+            canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+            status(old ? message + " — kaynaklar serbest bırakılıyor…" : message);
+            update();
+            if (old) await releaseDetector(old.detector, old.inflight);
+        } finally {
+            // Clear the transient input snapshot; never persist camera frames.
+            if (old?.input) { old.input.width = 0; old.input.height = 0; }
+            closing = false;
+            status(message);
+            update();
         }
-        closing = false;
-        update();
     }
     async function tick(current, timestamp) {
         if (session !== current) return;
@@ -106,11 +133,17 @@ document.addEventListener("DOMContentLoaded", () => {
             current.last = timestamp;
             current.videoTime = video.currentTime;
             try {
-                current.inflight = current.detector.send({image: video});
-                await current.inflight;
+                if (!video.videoWidth || !video.videoHeight) throw new Error("Kamera boyutu geçersiz.");
+                // Give MediaPipe a stable in-memory copy; stop() can detach the video
+                // while the current frame finishes without invalidating its input.
+                if (current.input.width !== video.videoWidth) current.input.width = video.videoWidth;
+                if (current.input.height !== video.videoHeight) current.input.height = video.videoHeight;
+                current.input.getContext("2d").drawImage(video, 0, 0);
+                current.inflight = Promise.resolve(current.detector.send({image: current.input}));
+                await within(current.inflight, current.ready ? 10000 : 60000, current.abort.signal);
+                current.inflight = null;
             } catch (_) {
                 if (session === current) {
-                    current.inflight = null;
                     await endSession("Algılama hatası");
                     fail("MediaPipe çalıştırılamadı. İnternet ve tarayıcı uyumunu kontrol edip tekrar deneyin.");
                 }
@@ -135,8 +168,9 @@ document.addEventListener("DOMContentLoaded", () => {
             detector.setOptions({modelComplexity: 2, smoothLandmarks: true, refineFaceLandmarks: false,
                 enableSegmentation: false, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5, selfieMode: false});
             await window.CameraService.start(video);
-            if (attempt !== revision) { window.CameraService.stop(); await detector.close(); return; }
-            const current = {detector, ready: false, last: 0, videoTime: -1, inflight: null, raf: null};
+            if (attempt !== revision) { window.CameraService.stop(); await releaseDetector(detector); return; }
+            const input = document.createElement("canvas");
+            const current = {detector, input, abort: new AbortController(), ready: false, last: 0, videoTime: -1, inflight: null, raf: null};
             session = current;
             detector.onResults(result => {
                 if (session !== current) return;
@@ -158,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
             current.raf = requestAnimationFrame(t => tick(current, t));
         } catch (error) {
             window.CameraService.stop();
-            if (detector) { try { await detector.close(); } catch (_) {} }
+            await releaseDetector(detector);
             session = null;
             $("cameraPermissionStatus").textContent = "Başlatılamadı";
             status("Hazır");

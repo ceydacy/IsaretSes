@@ -80,3 +80,15 @@ Bu kayıt yapılan geliştirme ve gerçek testleri ayırır; Faz 5 kod entegrasy
 ## Sözlük ve eğitim içeriği (ortak ekip işi)
 
 Ana dalın database/seed_data.json dosyasındaki 15 başlangıç kelimesi henüz güncel 15 model sınıfıyla eşleşmiyor ve açıklamalar DEMO olarak işaretli. Tanıma ekranında gerçek modelin 15 etiketi listelenmiştir; seed kayıtları, model_label/is_recognizable alanları, eğitim içerikleri ve mini quiz soruları TİD uzmanı ile doğrulanarak ekip tarafından uyumlanmalıdır. Demo kayıtları doğrulanmış TİD eğitimi olarak sunulmamalıdır.
+
+
+## Kamera yeniden başlatma düzeltmesi (25.12.2026)
+
+Ekip bilgisayarında yerel test ekranının açıldığı, kamera aç/kapat düğmelerinin yalnız bir kez kullanılabildiği bildirildi. Kod incelemesinde MediaPipe'in bekleyen send/close işlemlerinin sınırsız süreyle arayüzü kilitleyebilmesi saptandı. Kapatma, medya akışını hemen durdurur; eski oturum geçersiz kılınır. Sıradaki kare ayrı bir geçici bellek tuvalinden çıkarılır. Kaynak temizleme için sınırlı bekleme (1 + 1,5 saniye) kullanılır; eski sonuçlar yok sayılır. Takılan üçüncü taraf WASM işleminin tam kaynak bırakması tarayıcıya bağlıdır. Ham kareler diske veya sunucuya gönderilmez.
+
+```text
+node --test tests/test_landmarks.cjs tests/test_recognition_lifecycle.cjs
+6 başarılı, 0 başarısız.
+```
+
+Yeni 3 test: üç aç/kapat çevrimi, takılan send/close sonrası tekrar başlatma ve eski callback'in reddi, kamera başlatma hatasından sonra tekrar deneme. Bunlar sahte DOM/kamera/MediaPipe ile otomatik regresyon testleridir; gerçek cihazda yeniden açma ve kapatma deneyi bekliyor.
