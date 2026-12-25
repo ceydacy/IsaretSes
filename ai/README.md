@@ -27,3 +27,10 @@ Geliştirici: Ceyda Çay
 - Faz 5–7: Canlı kelime tanıma, entegrasyon ve final testleri henüz yapılmadı.
 
 Windows requirements.txt dosyasını Colab'a doğrudan kurmayın. Ham görüntüleri, kişisel verileri ve kullanım izni belirsiz model dosyalarını herkese açık depoya eklemeyin.
+
+## 25.12.2026 — Seçilen veri seti: OpenHands AUTSL
+
+- [Yeni eğitim notebook'u](notebooks/03_IsaretSes_OpenHands_AUTSL.ipynb) (Faz 2–4; [Colab'da aç](https://colab.research.google.com/github/ceydacy/IsaretSes/blob/feature/ai/ai/notebooks/03_IsaretSes_OpenHands_AUTSL.ipynb)). Önceki AUTSL Mini defteri artık tercih edilen yol değildir.
+- Kaynak: [Zenodo v7](https://doi.org/10.5281/zenodo.6674324), [OpenHands makalesi](https://aclanthology.org/2022.acl-long.150/) Ek A.1 ve [AUTSL kullanım koşulları](https://cvml.ankara.edu.tr/datasets/). Orijinal sınırlama: akademik/araştırma, ticari kullanım yok. Arşivin resmi özeti MD5 ile doğrulanır. Veri setini veya model ağırlıklarını açık depoya eklemeyin.
+- 15 gerçek Türkçe kelime; 75 el/vücut noktası, 30 kare × 225 özellik. Yüz noktası bulunmadığından ilk modelde yüz kullanılmaz. CSV'den gerçek etiket eşleme ve kişi bağımsız ayrım zorunludur.
+- Notebook sözdizimi, kurgusal arşivde 15 sınıfın eşlenmesi ve 30×225 ön işleme yerelde geçti. Gerçek arşiv indirme, eğitim, test ve canlı entegrasyon **henüz gerçekleştirilmedi**.
