@@ -18,6 +18,35 @@ Tablo ayrıntıları ve tasarım kararları: [docs/database.md](../docs/database
 4. Aynı parolayı `.env` dosyasındaki `DB_PASSWORD` alanına yazın.
 5. Proje klasöründe `flask db upgrade` ve `flask seed-demo` çalıştırın.
 
+## Yedekleme
+
+Yedek almak (dosya `backups/` klasörüne yazılır):
+
+```cmd
+flask backup-db
+```
+
+Geri yüklemek:
+
+```cmd
+flask restore-db backups\DOSYA_ADI.sql
+```
+
+- Yedek, kullanıcıların ad ve e-postalarını içerir. `backups/` klasörü GitHub'a
+  yüklenmez; dosyayı kimseyle paylaşmayın.
+- Geri yükleme mevcut verileri siler. Komut onay ister ve önce mevcut hâlin yedeğini alır.
+- Yalnızca kendi aldığınız yedeği yükleyin; başkasının SQL dosyası zararlı komut içerebilir.
+- `mysqldump bulunamadı` hatası çıkarsa `.env` dosyasındaki `MYSQL_BIN_DIR` alanına
+  MySQL'in `bin` klasörünü yazın.
+
+Asıl veritabanına dokunmadan denemek için yedeği test veritabanına yükleyin:
+
+```cmd
+set DB_NAME=isaretses_test
+flask restore-db backups\DOSYA_ADI.sql
+set DB_NAME=
+```
+
 ## Şema nasıl değiştirilir?
 
 Tabloların tek kaynağı `migrations/` klasörüdür:

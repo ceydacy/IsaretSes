@@ -14,12 +14,16 @@
     {
       "word": "Hoşça kal",
       "category": "selamlasma",
-      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Hoşça kal",
+      "is_recognizable": true
     },
     {
       "word": "Teşekkürler",
       "category": "nezaket",
-      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Teşekkür",
+      "is_recognizable": true
     },
     {
       "word": "Lütfen",
@@ -34,22 +38,30 @@
     {
       "word": "Yemek",
       "category": "ihtiyac",
-      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Yemek",
+      "is_recognizable": true
     },
     {
       "word": "Yardım",
       "category": "ihtiyac",
-      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Yardım",
+      "is_recognizable": true
     },
     {
       "word": "Evet",
       "category": "genel",
-      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Evet",
+      "is_recognizable": true
     },
     {
       "word": "Hayır",
       "category": "genel",
-      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Hayır",
+      "is_recognizable": true
     },
     {
       "word": "İyi",
@@ -64,7 +76,9 @@
     {
       "word": "Tamam",
       "category": "genel",
-      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Tamam",
+      "is_recognizable": true
     },
     {
       "word": "Anlamadım",
@@ -75,6 +89,62 @@
       "word": "Bekle",
       "category": "genel",
       "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı."
+    },
+    {
+      "word": "Selam",
+      "category": "selamlasma",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Selam",
+      "is_recognizable": true
+    },
+    {
+      "word": "Özür dilemek",
+      "category": "nezaket",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Özür dilemek",
+      "is_recognizable": true
+    },
+    {
+      "word": "Nasıl",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Nasıl",
+      "is_recognizable": true
+    },
+    {
+      "word": "Nerede",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Nerede",
+      "is_recognizable": true
+    },
+    {
+      "word": "Ben",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Ben",
+      "is_recognizable": true
+    },
+    {
+      "word": "Sen",
+      "category": "genel",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Sen",
+      "is_recognizable": true
+    },
+    {
+      "word": "İçmek",
+      "category": "ihtiyac",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "İçmek",
+      "is_recognizable": true
+    },
+    {
+      "word": "Tuvalet",
+      "category": "ihtiyac",
+      "description": "[DEMO] İşaretin açıklaması henüz doğrulanmadı.",
+      "model_label": "Tuvalet",
+      "is_recognizable": true
     }
   ],
   "lessons": [

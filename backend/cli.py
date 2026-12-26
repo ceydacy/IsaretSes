@@ -11,6 +11,12 @@ from backend.config import BASE_DIR
 from backend.extensions import db
 from backend.models import Event, Lesson, Question, Sign, User
 from backend.services.auth_service import create_user
+from backend.services.backup_service import (
+    BACKUP_DIR,
+    BackupError,
+    create_backup,
+    restore_backup,
+)
 from backend.utils.exceptions import ApiError, ValidationError
 from backend.utils.validators import validate_registration
 
@@ -30,7 +36,10 @@ def _demo_owner():
 
 
 def seed_demo_data():
-    """Eksik demo kayıtlarını ekler, mevcut kayıtlara dokunmaz."""
+    """Eksik demo kayıtlarını ekler.
+
+    Mevcut kayıtlarda yalnızca boş olan model etiketini tamamlar.
+    """
     data = json.loads(SEED_FILE.read_text(encoding="utf-8"))
     owner = _demo_owner()
     added = 0
@@ -43,6 +52,10 @@ def seed_demo_data():
         if sign is None:
             sign = Sign(**item)
             db.session.add(sign)
+            added += 1
+        elif item.get("model_label") and sign.model_label is None:
+            sign.model_label = item["model_label"]
+            sign.is_recognizable = True
             added += 1
         signs[item["word"]] = sign
 
@@ -94,4 +107,34 @@ def register_commands(app):
         """Demo verilerini ekler (tekrar çalıştırılabilir)."""
         if current_app.config["ENV_NAME"] == "production":
             raise click.ClickException("Demo verisi yayın ortamına eklenemez.")
-        click.echo(f"Demo verisi hazır. Eklenen kayıt: {seed_demo_data()}")
+        click.echo(
+            f"Demo verisi hazır. Eklenen veya tamamlanan kayıt: {seed_demo_data()}"
+        )
+
+    @app.cli.command("backup-db")
+    @click.option(
+        "--folder", default=str(BACKUP_DIR), show_default=True,
+        type=click.Path(file_okay=False), help="Yedeğin yazılacağı klasör.",
+    )
+    def backup_db(folder):
+        """Veritabanının yedeğini alır. Dosya kişisel veri içerir!"""
+        try:
+            path = create_backup(folder)
+        except BackupError as error:
+            raise click.ClickException(str(error))
+        click.echo(f"Yedek alındı: {path}")
+        click.echo("Bu dosya kişisel veri içerir. GitHub'a yüklemeyin, paylaşmayın.")
+
+    @app.cli.command("restore-db")
+    @click.argument("file", type=click.Path(exists=True, dir_okay=False))
+    def restore_db(file):
+        """Veritabanını yedekteki hâline döndürür. Yalnızca kendi yedeğinizi kullanın."""
+        name = db.engine.url.database
+        click.echo(f"{name} içindeki veriler silinip yedektekiler yazılacak.")
+        if click.prompt("Onaylamak için veritabanının adını yazın") != name:
+            raise click.ClickException("Ad eşleşmedi, hiçbir şey değiştirilmedi.")
+        try:
+            safety_copy = restore_backup(file)
+        except BackupError as error:
+            raise click.ClickException(str(error))
+        click.echo(f"Geri yükleme tamamlandı. Önceki hâlin yedeği: {safety_copy}")

@@ -237,3 +237,6 @@ AUTSL.part
 isaretses_model_results.zip
 results_v2_*_paket.zip
 ai/models/local/
+
+# Veritabanı yedekleri kişisel veri içerir
+backups/

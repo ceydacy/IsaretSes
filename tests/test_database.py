@@ -1,4 +1,5 @@
 """Tablolar, kısıtlar ve ilişkiler (gerçek MySQL)."""
+import json
 from datetime import datetime
 
 import pytest
@@ -8,6 +9,7 @@ from sqlalchemy import func, inspect, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
 from backend.cli import seed_demo_data
+from backend.config import BASE_DIR
 from backend.extensions import db
 from backend.models import Attempt, Event, Feedback, Lesson, Question, Sign, User
 
@@ -228,10 +230,27 @@ def test_deleting_sign_keeps_question(session, lesson):
 # --- Demo verisi ----------------------------------------------------------------
 
 def test_seed_is_repeatable_and_marked_as_demo(session):
-    assert seed_demo_data() == 20  # 15 kelime, 1 ders, 3 soru, 1 etkinlik
+    assert seed_demo_data() == 28  # 23 kelime, 1 ders, 3 soru, 1 etkinlik
     assert seed_demo_data() == 0
     assert all(s.description.startswith("[DEMO]") for s in session.scalars(select(Sign)))
     assert not session.scalar(select(Lesson)).is_published
     assert session.scalar(select(Event)).status == "planned"
     owner = session.scalar(select(User))
     assert owner.role == "user" and not owner.is_active
+
+
+def test_dictionary_marks_exactly_the_words_of_the_model(session):
+    labels = json.loads(
+        (BASE_DIR / "ai/results/improved_2026-12-25/labels.json").read_text("utf-8")
+    )
+    seed_demo_data()
+    signs = session.scalars(select(Sign).filter_by(is_recognizable=True)).all()
+    assert sorted(sign.model_label for sign in signs) == sorted(labels)
+
+
+def test_seed_completes_missing_model_label(session):
+    session.add(Sign(word="Evet", category="genel", description="Elle yazıldı"))
+    session.commit()
+    seed_demo_data()
+    sign = session.scalar(select(Sign).filter_by(word="Evet"))
+    assert (sign.model_label, sign.description) == ("Evet", "Elle yazıldı")
