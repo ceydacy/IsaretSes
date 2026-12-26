@@ -159,7 +159,7 @@ kullanılabilir. Yayınlanmamış dersler 404 döner. Sorularla birlikte doğru 
 gönderilmez.
 
 Test gönderme gövdesi soru numarası → seçenek biçimindedir. Boş bırakılan soru yanlış
-sayılır; puanı sunucu hesaplar.
+sayılır; puanı sunucu hesaplar. Dakikada en çok 30 test gönderilebilir.
 
 ```json
 { "answers": { "12": "A", "13": "C" } }
@@ -199,7 +199,7 @@ Faz 5 entegrasyon dalı, yerel v2 model paketiyle gerçek tahmin yapar. Model ta
 | GET | `/api/model/status` | **200** `data.ready`; model hazırsa eşik, sınıf sayısı, gerçek `execution_mode` (graph/eager), `fallback_from` (null veya graph) |
 | POST | `/api/predict` | **200** gerçek tahmin veya belirsizlik; **400** INVALID_LANDMARKS; **503** MODEL_NOT_READY veya MODEL_ERROR |
 
-İstek JSON gövdesi yalnız `keypoints` (N × 75 × 2/3) ve `confidences` (N × 75) alanlarıdır. En çok 180 kare, 1 MB istek sınırı, güven 0–1. Kabul edilen tahminin `data.word` alanı Türkçe etikettir; belirsizde null. [Ayrıntılı sözleşme](../ai/docs/phase4_api_contract.md), [çalıştırma ve kabul](../ai/docs/phase5_web_integration.md). Postman'deki hazır-değil senaryosu model tanımsızken geçerlidir.
+İstek JSON gövdesi yalnız `keypoints` (N × 75 × 2/3) ve `confidences` (N × 75) alanlarıdır. En çok 180 kare, 1 MB istek sınırı, güven 0–1. IP başına dakikada en çok 120 istek gönderilebilir (429). Kabul edilen tahminin `data.word` alanı Türkçe etikettir; belirsizde null. [Ayrıntılı sözleşme](../ai/docs/phase4_api_contract.md), [çalıştırma ve kabul](../ai/docs/phase5_web_integration.md). Postman'deki hazır-değil senaryosu model tanımsızken geçerlidir.
 
 
 ## Yönetici
