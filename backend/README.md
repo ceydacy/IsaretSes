@@ -13,7 +13,8 @@ Python 3.11.9, Flask, SQLAlchemy ve MySQL 8.4 ile geliştirilen REST API.
 | 2 | Kayıt, giriş, yetkilendirme | Tamamlandı |
 | 3 | REST API, içerik yönetimi, yönetici API'leri | Tamamlandı |
 | 4 | Sayfalar ve frontend bağlantısı | Tamamlandı; ekipçe gözden geçirilecek |
-| 5 | Yapay zekâ modeli entegrasyonu | Doğrulanmış model bekleniyor |
+| 5 | Yapay zekâ modeli entegrasyonu | Bağlandı; model paketi yerelde gerekir |
+| 6 | Güvenlik, performans, yedekleme | Backend tamamlandı: [rapor](../docs/phase6_backend.md) |
 
 ## Kurulum (Windows, CMD)
 
@@ -47,7 +48,7 @@ flask create-admin
 - Sistem durumu: http://127.0.0.1:5000/api/health
 
 `requirements-backend.txt` yalnızca backend paketlerini içerir. Yapay zekâ
-paketleri `feature/ai` branch'indeki `requirements.txt` dosyasındadır.
+paketleri kök klasördeki `requirements.txt` dosyasındadır.
 
 ## Testler
 
@@ -67,10 +68,11 @@ veritabanında çalışmazlar.
 | `config.py` | Ortam değişkenlerinden ayarları okur |
 | `extensions.py` | Veritabanı, migration, oturum, CSRF ve istek sınırı eklentileri |
 | `errors.py` | Hataları ortak JSON biçimine çevirir |
-| `cli.py` | `flask seed-demo` ve `flask create-admin` komutları |
+| `security.py` | Güvenlik başlıkları (CSP) ve güvenli JSON okuma |
+| `cli.py` | `flask seed-demo`, `create-admin`, `backup-db`, `restore-db` komutları |
 | `models/` | Her tablo için bir SQLAlchemy modeli |
 | `routes/` | Blueprint'ler (URL adresleri) |
-| `services/` | Kayıt/giriş, mini test puanlama ve yönetici işlemlerinin kuralları |
+| `services/` | Kayıt/giriş, mini test puanlama, yönetici işlemleri ve yedekleme |
 | `utils/validators.py` | Gelen verilerin doğrulanması |
 | `utils/serializers.py` | Modellerin hangi alanlarının API'ye gönderileceği |
 | `utils/pagination.py` | Listelerin sayfalanması |

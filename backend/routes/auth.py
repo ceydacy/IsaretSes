@@ -43,12 +43,6 @@ def _start_session(user):
     login_user(user)
 
 
-@auth_bp.after_request
-def disable_cache(response):
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
-
 @auth_bp.get("/csrf-token")
 def csrf_token():
     """POST, PUT, PATCH ve DELETE isteklerinde X-CSRFToken başlığına yazılır."""

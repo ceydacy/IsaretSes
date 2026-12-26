@@ -3,6 +3,7 @@ from flask import Flask
 
 from backend.config import BASE_DIR, get_config
 from backend.extensions import csrf, db, limiter, login_manager, migrate
+from backend.security import init_security
 
 
 def create_app(config_name=None):
@@ -17,7 +18,7 @@ def create_app(config_name=None):
         static_url_path="/static",
     )
     app.config.from_mapping(get_config(config_name))
-    app.json.ensure_ascii = False  # Türkçe karakterler JSON'da okunur kalsın
+    init_security(app)
 
     db.init_app(app)
     migrate.init_app(app, db, directory=str(BASE_DIR / "migrations"))

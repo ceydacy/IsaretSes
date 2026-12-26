@@ -36,12 +36,6 @@ def require_admin():
         abort(403)
 
 
-@admin_bp.after_request
-def disable_cache(response):
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
-
 def _search():
     return request.args.get("search", "").strip()
 

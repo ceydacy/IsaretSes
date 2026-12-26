@@ -53,6 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!scriptPromise) scriptPromise = new Promise((resolve, reject) => {
             const script = document.createElement("script");
             script.src = cdn + "holistic.js";
+            script.integrity = "sha384-uPgv3xhUPhBy7PuniMrm0xGTB8Wme5XMJWg98sFaqvxMAbPeOSa2De2R46nuG8Sw";
+            script.crossOrigin = "anonymous";
             const timeout = setTimeout(() => {
                 script.remove();
                 reject(new Error("MediaPipe indirme zaman aşımı."));

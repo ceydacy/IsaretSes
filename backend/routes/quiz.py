@@ -7,6 +7,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
+from backend.extensions import limiter
 from backend.models import Attempt
 from backend.routes.lessons import published_lesson_or_404
 from backend.services.quiz_service import lesson_questions, submit_quiz
@@ -32,6 +33,7 @@ def get_questions(lesson_id):
 
 @quiz_bp.post("/api/lessons/<int:lesson_id>/submit")
 @quiz_bp.post("/api/quiz/<int:lesson_id>/submit")
+@limiter.limit("30 per minute")
 @login_required
 def submit(lesson_id):
     lesson = published_lesson_or_404(lesson_id)
