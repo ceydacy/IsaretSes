@@ -9,7 +9,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const cdn = "https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/";
     let modelReady = false, session = null, starting = false, closing = false;
     let revision = 0, pending = false, timer = null, accepted = null;
-    let scriptPromise = null;
+    let scriptPromise = null, progress = "";
+    // Large MediaPipe files and their uncompressed sizes (bytes) for the progress display.
+    const assets = {"holistic_solution_packed_assets.data": 16877755, "pose_landmark_heavy.tflite": 27709200};
     const status = message => { $("detectionStatus").textContent = message; };
     const warn = message => alertBox($("uncertainGestureAlert"), message, "warning");
     const fail = message => alertBox($("cameraErrorAlert"), message);
@@ -19,7 +21,8 @@ document.addEventListener("DOMContentLoaded", () => {
         start.disabled = Boolean(session || starting || closing);
         stop.disabled = !session;
         button.disabled = !modelReady || !session?.ready || pending;
-        button.textContent = capture.active ? "İşareti Bitir" : "İşareti Başlat";
+        button.textContent = capture.active ? "İşareti Bitir" :
+            starting || (session && !session.ready) ? "Hazırlanıyor…" + progress : "İşareti Başlat";
         show($("cameraPlaceholder"), !session);
     }
     function cancelCapture() {
@@ -48,9 +51,38 @@ document.addEventListener("DOMContentLoaded", () => {
         show($("speechFallbackNote"), false);
         window.SpeechService.speak(accepted, {onFallback: () => show($("speechFallbackNote"), true)});
     }
+    // Fill the browser cache first, so a slow connection does not use up the
+    // time limit of the first camera frame. Only a stalled download is an error.
+    async function downloadAssets() {
+        const total = Object.values(assets).reduce((a, b) => a + b, 0);
+        let loaded = 0;
+        await Promise.all(Object.keys(assets).map(async name => {
+            const abort = new AbortController();
+            let stalled = setTimeout(() => abort.abort(), 30000);
+            try {
+                const response = await fetch(cdn + name, {signal: abort.signal});
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                const reader = response.body.getReader();
+                for (;;) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    clearTimeout(stalled);
+                    stalled = setTimeout(() => abort.abort(), 30000);
+                    loaded += value.length;
+                    progress = " %" + Math.min(99, Math.floor(loaded / total * 100));
+                    status("Algılama dosyaları indiriliyor" + progress + " (yalnızca ilk açılışta uzun sürer)");
+                    update();
+                }
+            } catch (_) {
+                throw new Error("Algılama dosyaları indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+            } finally {
+                clearTimeout(stalled);
+            }
+        })).finally(() => { progress = ""; });
+    }
     function loadHolistic() {
         if (window.Holistic) return Promise.resolve();
-        if (!scriptPromise) scriptPromise = new Promise((resolve, reject) => {
+        if (!scriptPromise) scriptPromise = downloadAssets().then(() => new Promise((resolve, reject) => {
             const script = document.createElement("script");
             script.src = cdn + "holistic.js";
             script.integrity = "sha384-uPgv3xhUPhBy7PuniMrm0xGTB8Wme5XMJWg98sFaqvxMAbPeOSa2De2R46nuG8Sw";
@@ -65,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
             };
             script.onerror = () => { clearTimeout(timeout); script.remove(); reject(new Error("MediaPipe indirilemedi.")); };
             document.head.append(script);
-        }).catch(error => { scriptPromise = null; throw error; });
+        })).catch(error => { scriptPromise = null; throw error; });
         return scriptPromise;
     }
     function draw(frame) {
@@ -142,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (current.input.height !== video.videoHeight) current.input.height = video.videoHeight;
                 current.input.getContext("2d").drawImage(video, 0, 0);
                 current.inflight = Promise.resolve(current.detector.send({image: current.input}));
-                await within(current.inflight, current.ready ? 10000 : 60000, current.abort.signal);
+                await within(current.inflight, current.ready ? 10000 : 120000, current.abort.signal);
                 current.inflight = null;
             } catch (_) {
                 if (session === current) {
@@ -178,7 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (session !== current) return;
                 if (!current.ready) {
                     current.ready = true;
-                    status("Hazır — tek işareti yakalayın");
+                    status("Hazır — “İşareti Başlat” düğmesine basıp işareti yapın");
                     update();
                 }
                 const frame = window.LandmarkService.encode(result);

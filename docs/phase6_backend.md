@@ -72,8 +72,10 @@ Her adres 25 kez (giriş 5 kez) Flask test istemcisiyle ölçüldü; ağ süresi
 - Geliştirme sunucusuna 30 eş zamanlı istekle 400 istek: hepsi 200, ortalama 40 ms.
   Bu sonuç yayın sunucusunu temsil etmez.
 - Model bir kez yüklenir: `test_successful_prediction_loads_model_once`.
-- Kamera sayfası ilk açılışta yaklaşık 50 MB MediaPipe dosyası indirir. Denemede ilk
-  kare 54 saniyede hazır oldu; `recognition.js` içindeki sınır 60 saniyedir.
+- Kamera sayfası ilk açılışta yaklaşık 50 MB MediaPipe dosyası indirir. Bu indirme
+  60 saniyelik hazırlık sınırını aşınca kamera açılıyor ama tanıma başlamıyordu
+  (27.12.2026). Artık dosyalar önce, yüzdesi gösterilerek indirilir. Ayrı bir Chrome'da
+  sahte kamerayla hazır olma süresi: boş önbellekle 30 saniye, sonraki açılışta 2 saniye.
 
 ## Yedekleme
 
@@ -88,6 +90,9 @@ Teslim için kişisel veri içermeyen dosyalar: `database/schema.sql`, `database
 
 ## Henüz yapılmayanlar
 
-- Gerçek model ağırlıkları, kamera ve MySQL ile uçtan uca deneme (model paketi Ceyda'da)
+- Gerçek kamera karşısında doğru yapılmış TİD işaretleriyle deneme. 27.12.2026'da gerçek
+  model MySQL'li tam siteye bağlandı; tahminler ortalama 5-27 ms sürdü (yapay veri).
+- Tanınmayan hareketlerin reddi: 60 rastgele yapay hareketin 47'sine model bir kelime
+  verdi. Gerçek kamerayla ayrıca ölçülmeli.
 - MariaDB/XAMPP üzerinde deneme
 - Gönüllü kullanıcı testleri
