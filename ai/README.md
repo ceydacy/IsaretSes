@@ -57,3 +57,11 @@ Dört sentetik 2B/3B giriş, eksik nokta ve hatalı şema testi geçti: [test ko
 ## Faz 4 — Yerel model çalıştırma
 
 İyileştirilmiş v2 ZIP paketini özel yerel klasörde saklayarak [kamera kılavuzundaki](docs/phase4_live_recognition.md) adımları izleyin. [Ortak çıkarım motoru](scripts/live_inference.py), [canlı kamera uygulaması](scripts/live_recognition.py) ve [otomatik testler](scripts/test_live_inference.py).
+
+## V3 — 30 sınıf deneysel genişletme (27.12.2026)
+
+Bu dal yalnızca V3 eğitim ve değerlendirme deneyini içerir; ana daldaki V2 modeli, çalışan tanıma ekranı ve API değiştirilmez. Ölçümler henüz elde edilmemiştir.
+
+- [V3 Colab eğitim defteri](notebooks/04_IsaretSes_AUTSL_V3_30.ipynb)
+- [Deney protokolü ve çalıştırma kılavuzu](docs/v3_30_experiment.md)
+- [Sentetik protokol testleri](scripts/test_autsl_v3_protocol.py)
