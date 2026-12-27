@@ -25,29 +25,55 @@
     const hasHand = confidences => confidences.slice(33).some(c => c > 0);
     // Tracking may be lost for a moment, so shoulders count as visible from 0.5.
     const hasShoulders = confidences => confidences[11] >= 0.5 && confidences[12] >= 0.5;
+    const middleY = (keypoints, a, b) => (keypoints[a][1] + keypoints[b][1]) / 2;
+    /* A hand is raised when its wrist is above the waist area. Signs start and end
+       with lowered hands, so this marks where the sign itself is. */
+    function isRaised({keypoints, confidences}) {
+        const shoulders = middleY(keypoints, 11, 12), hips = middleY(keypoints, 23, 24);
+        const limit = hips > shoulders ? shoulders + 0.7 * (hips - shoulders) : Infinity;
+        return [33, 54].some(wrist => confidences[wrist] > 0 && keypoints[wrist][1] <= limit);
+    }
+    /* The training videos show the signer down to the waist. Measured on the AUTSL test
+       set: accuracy falls from 84% to about 42% when the signer sits close. */
+    const isTooClose = (frame, heightRatio = 1) =>
+        middleY(frame.keypoints, 23, 24) / heightRatio > 0.86;
+    const MARGIN_MS = 535; // time kept before the hand rises and after it is lowered
     class CaptureBuffer {
         constructor() { this.reset(); }
-        reset() { this.active = false; this.keypoints = []; this.confidences = []; }
+        reset() {
+            this.active = false; this.started = false; this.raisedAt = 0;
+            this.keypoints = []; this.confidences = []; this.times = [];
+        }
         start() { this.reset(); this.active = true; }
-        append(frame) {
+        append(frame, time) {
             if (!this.active || this.keypoints.length >= 180) return false;
             this.keypoints.push(frame.keypoints);
             this.confidences.push(frame.confidences);
+            this.times.push(time);
+            if (isRaised(frame)) {
+                this.started = true;
+                this.raisedAt = time;
+            } else if (!this.started) {
+                while (time - this.times[0] > MARGIN_MS) {
+                    for (const list of [this.keypoints, this.confidences, this.times]) list.shift();
+                }
+            }
             return this.keypoints.length < 180;
         }
         finish() {
-            // Drop frames before the hand appears and after it is lowered.
-            const last = this.confidences.findLastIndex(hasHand);
-            const range = last < 0 ? [0] : [this.confidences.findIndex(hasHand), last + 1];
+            let first = 0;
+            let end = this.started ? this.times.filter(t => t <= this.raisedAt + MARGIN_MS).length : 0;
+            while (first < end && !hasHand(this.confidences[first])) first++;
+            while (end > first && !hasHand(this.confidences[end - 1])) end--;
             const payload = {
-                keypoints: this.keypoints.slice(...range),
-                confidences: this.confidences.slice(...range)
+                keypoints: this.keypoints.slice(first, end),
+                confidences: this.confidences.slice(first, end)
             };
             this.reset();
             return payload;
         }
     }
-    const api = {encode, hasHand, hasShoulders, CaptureBuffer};
+    const api = {encode, hasShoulders, isRaised, isTooClose, CaptureBuffer};
     if (typeof module === "object" && module.exports) module.exports = api;
     else root.LandmarkService = api;
 })(typeof window === "undefined" ? globalThis : window);

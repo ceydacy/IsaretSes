@@ -150,7 +150,7 @@ test("only frames with a hand are sent, and lowering the hand finishes the sign"
     await a.click("captureBtn");
     await run(20); // the hand is still on the mouse
     assert.equal(a.$("frameCount").textContent, 0);
-    assert.equal(a.$("detectionStatus").textContent, "Elinizi kameraya gösterin");
+    assert.equal(a.$("detectionStatus").textContent, "İşareti yapın");
     hand = true;
     await run(40);
     hand = false;

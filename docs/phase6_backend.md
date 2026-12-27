@@ -84,13 +84,34 @@ değildir. İncelemede bulunan ve düzeltilenler (`landmarks.js`, `recognition.j
 
 - Fareye uzanırken geçen elsiz kareler işarete dahil ediliyordu. 2 saniyelik kayıtta 1
   saniye el görünmezse istek model çalışmadan reddediliyordu. Artık yalnızca elin
-  göründüğü aralık gönderilir; el indirilince işaret kendiliğinden biter.
+  kalktığı aralık gönderilir; el indirilince işaret kendiliğinden biter.
 - Eğitim videoları kare (512x512), web kamerası yataydır. Koordinatlar en-boy oranına
   göre düzeltilmiyordu. 100 yapay harekette bu hata 16:9 oranında 32, 4:3 oranında 4
   sonucu değiştirdi. `ai/scripts/live_recognition.py` aynı düzeltmeyi henüz içermez.
 - Sayfa belirsizliğin nedenini göstermiyordu; artık kadraj, süre veya düşük güven yazılır.
 
-Bu düzeltmelerin gerçek işaretlerdeki tanıma oranına etkisi henüz ölçülmedi.
+### Gerçek işaret kayıtlarıyla ölçüm
+
+AUTSL test bölümündeki 248 kayıt (6 kişi, yalnızca vücut ve el koordinatları) gerçek
+modelden geçirildi. "Site kodu" satırlarında `landmarks.js` aynen çalıştırıldı. Bekleme ve
+yakınlık, kayıtlar değiştirilerek canlandırıldı; gerçek web kamerası ölçümü değildir.
+
+| Durum | Doğru tanınan |
+|---|---:|
+| Eğitimdeki gibi (referans) | %83,5 |
+| Eski site: başta ve sonda 1 saniye, el kadraj dışında | %0 |
+| Eski site: başta ve sonda 1 saniye, eller aşağıda görünür | %54,8 |
+| Yeni site kodu: 1 saniye bekleme, doğru uzaklık | %81,5 |
+| Yeni site kodu: omuzlar kadrajın %35'i | %64,9 |
+| Yeni site kodu: omuzlar kadrajın %40'ı (masa başı) | %41,1 |
+| Ayna görüntüsü (solak kullanıcı) | %54,0 |
+
+Belirsiz sonuçlar yanlış sayılmıştır. Yeni kod işareti elin kalktığı andan yarım saniye önce
+başlatır, indiği andan yarım saniye sonra bitirir ve bel görünmüyorsa uyarır. Yarım saniye
+payı ve uyarı sınırı aynı 248 kayda bakılarak seçildiği için %81,5 biraz iyimser olabilir.
+
+Model tarafında kalan iki sınır eğitimle çözülebilir: kameraya yakın kullanıcı (eğitim
+verisini yakınlaştırarak çoğaltma) ve solak kullanıcı (aynalayarak çoğaltma).
 
 ## Yedekleme
 

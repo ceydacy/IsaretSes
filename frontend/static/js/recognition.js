@@ -13,11 +13,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // Large MediaPipe files and their uncompressed sizes (bytes) for the progress display.
     const assets = {"holistic_solution_packed_assets.data": 16877755, "pose_landmark_heavy.tflite": 27709200};
     const READY = "Hazır — “İşareti Başlat” düğmesine basıp işareti yapın";
-    let handSeen = 0;
+    const TOO_CLOSE = "Kameraya çok yakınsınız. Beliniz ve aşağıdaki elleriniz görünene kadar geriye çekilin.";
+    let raisedAt = 0, tooClose = false;
     const status = message => { $("detectionStatus").textContent = message; };
     const warn = message => alertBox($("uncertainGestureAlert"), message, "warning");
     const fail = message => alertBox($("cameraErrorAlert"), message);
-    const frames = () => { $("frameCount").textContent = capture.keypoints.length; };
+    const frames = () => { $("frameCount").textContent = capture.started ? capture.keypoints.length : 0; };
     const clearTimer = () => { if (timer) clearTimeout(timer); timer = null; };
     function update() {
         start.disabled = Boolean(session || starting || closing);
@@ -107,7 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (data.reason === "low_confidence") {
             return "Belirsiz: hareket görüldü ama model emin olamadı (güven %" +
                 Math.round(data.confidence * 100) + ", gereken %" + Math.round(data.threshold * 100) +
-                "). İşareti daha net ve tek seferde yapın.";
+                "). " + (tooClose ? TOO_CLOSE : "İşareti daha net ve tek seferde yapın.");
         }
         if (data.reason === "insufficient_frames") return "Belirsiz: işaret çok kısa sürdü. Biraz daha yavaş yapın.";
         return "Belirsiz: karelerin yalnızca %" + Math.round((data.tracked_ratio || 0) * 100) +
@@ -229,24 +230,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 const heightRatio = input.width && input.height ? input.height / input.width : 1;
                 const frame = window.LandmarkService.encode(result, heightRatio);
                 draw(frame, heightRatio);
-                const hand = window.LandmarkService.hasHand(frame.confidences);
+                const raised = window.LandmarkService.isRaised(frame);
+                tooClose = window.LandmarkService.isTooClose(frame, heightRatio);
                 if (!pending) {
                     status(!window.LandmarkService.hasShoulders(frame.confidences) ?
                         "Omuzlarınız görünmüyor — geriye çekilin" :
-                        !capture.active ? READY :
-                        hand ? "İşaret yakalanıyor — bitince elinizi indirin" : "Elinizi kameraya gösterin");
+                        !capture.active ? (tooClose ? TOO_CLOSE : READY) :
+                        capture.started ? "İşaret yakalanıyor — bitince ellerinizi indirin" : "İşareti yapın");
                 }
                 if (capture.active) {
-                    // Wait for the hand; the mouse click itself is not part of the sign.
-                    if (!hand && !capture.keypoints.length) return;
-                    if (hand) {
-                        if (!capture.keypoints.length) startTimer();
-                        handSeen = performance.now();
-                    } else if (performance.now() - handSeen > 800) {
+                    if (raised) {
+                        if (!capture.started) startTimer();
+                        raisedAt = performance.now();
+                    } else if (capture.started && performance.now() - raisedAt > 800) {
                         finishCapture();
                         return;
                     }
-                    const more = capture.append(frame);
+                    const more = capture.append(frame, performance.now());
                     frames();
                     if (!more) { cancelCapture(); warn("Kare sınırı aşıldı. Daha kısa bir işaret yakalayın."); status("Hazır"); }
                 }
@@ -276,7 +276,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function startTimer() {
         clearTimer();
         timer = setTimeout(() => {
-            const seen = capture.keypoints.length;
+            const seen = capture.started;
             cancelCapture();
             warn(seen ? "8 saniye sınırı aşıldı. Tek bir kısa işaret deneyin." :
                 "Eliniz kamerada görünmedi. Elinizi omuzlarınızla birlikte kadraja alın.");
@@ -289,7 +289,8 @@ document.addEventListener("DOMContentLoaded", () => {
             clearResult();
             capture.start();
             frames();
-            status("Elinizi kameraya gösterin");
+            status("İşareti yapın");
+            if (tooClose) warn(TOO_CLOSE);
             startTimer();
             update();
             return;
