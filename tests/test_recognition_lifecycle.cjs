@@ -170,3 +170,32 @@ test("missing shoulders are reported before capture", async () => {
     assert.match(a.$("detectionStatus").textContent, /Omuzlarınız görünmüyor/);
     await a.click("stopCameraBtn");
 });
+
+test("experimental model shows its own 30-word dictionary", async () => {
+    const labels = Array.from({length: 30}, (_,i) => "word-" + i);
+    const a = setup({modelData: {ready:true, labels, classes:30, experimental:true}});
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(a.$("modelClassCount").textContent, "30 ");
+    assert.equal(a.$("supportedSigns").textContent, labels.join(", ") + ".");
+    assert.match(a.$("demoDataBadge").textContent, /V3.1/);
+});
+
+test("unsupported sign does not present a word or enable speech", async () => {
+    let hand = false;
+    const a = setup({
+        result: () => ({poseLandmarks: points(33), rightHandLandmarks: hand ? points(21) : undefined}),
+        answer: {status:"uncertain",reason:"unsupported_sign",word:null,confidence:.96,threshold:.9}
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    const run = async n => { for (let i = 0; i < n; i++) { a.wait(33); await a.frame(); } };
+    await a.click("startCameraBtn");
+    await run(1);
+    await a.click("captureBtn");
+    hand = true; await run(40);
+    hand = false; await run(30);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(a.posts.length,1);
+    assert.match(a.$("uncertainGestureAlert").textContent,/güvenilir biçimde eşleştirilemedi/);
+    assert.equal(a.$("speakResultBtn").disabled,true);
+    await a.click("stopCameraBtn");
+});

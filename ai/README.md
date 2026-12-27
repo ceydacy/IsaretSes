@@ -60,7 +60,7 @@ Dört sentetik 2B/3B giriş, eksik nokta ve hatalı şema testi geçti: [test ko
 
 ## V3 — 30 sınıf deneysel genişletme (27.12.2026)
 
-Bu dal yalnızca V3 eğitim ve değerlendirme deneyini içerir; ana daldaki V2 modeli, çalışan tanıma ekranı ve API değiştirilmez. V3 eğitimi tamamlanmıştır (%86 doğruluk, 0,857558 Macro F1); kapsam dışı reddetme hedefi sağlanmadığı için dağıtıma hazır değildir. [Doğrulanmış gerçek V3 sonuçları](results/v3_30_2026-12-27/README.md).
+Bu deneysel dal V3/V3.1 çalışmalarını içerir; ana daldaki V2 modeli ve ekranı değiştirilmez. V3 eğitimi tamamlanmıştır (%86 doğruluk, 0,857558 Macro F1); kapsam dışı reddetme hedefi sağlanmadığı için dağıtıma hazır değildir. [Doğrulanmış gerçek V3 sonuçları](results/v3_30_2026-12-27/README.md).
 
 - [V3 Colab eğitim defteri](notebooks/04_IsaretSes_AUTSL_V3_30.ipynb)
 - [Deney protokolü ve çalıştırma kılavuzu](docs/v3_30_experiment.md)
@@ -68,9 +68,12 @@ Bu dal yalnızca V3 eğitim ve değerlendirme deneyini içerir; ana daldaki V2 m
 
 ## V3.1 — deneysel reddetme iyileştirmesi
 
-V3 ağırlıklarını değiştirmeyen ve kapsam dışı sınıfları ayrı tutan doğrulama kontrollü ikili reddetme deneyi hazırlandı. Sonuç henüz ölçülmedi.
+V3 ağırlıklarını değiştirmeyen ve kapsam dışı sınıfları ayrı tutan doğrulama kontrollü ikili reddetme deneyi hazırlandı. Gerçek V3.1 offline deneyde üç hedef de sağlandı: kabul edilenlerde %97,06 doğruluk, %68 kapsama, %16,33 kapsam dışı yanlış kabul. Bu genel doğruluk değildir. Canlı testler beklemektedir.
 
 - [V3.1 Colab defteri](notebooks/05_IsaretSes_AUTSL_V31_Rejector.ipynb)
 - [Protokol ve sınırlamalar](docs/v31_rejector.md)
 - [9 sentetik otomatik test](scripts/test_autsl_v31_rejector.py)
 
+
+- [V3.1 gerçek sonuçları](results/v31_2026-12-27/README.md)
+- [V3.1 yerel web deneyi](docs/v31_live_trial.md) (opsiyonel; ana dal V2 kalır)

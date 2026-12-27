@@ -105,6 +105,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     // The server explains every uncertain result; tell the user what to change.
     function explain(data) {
+        if (data.reason === "unsupported_sign") {
+            return "Belirsiz: işaret desteklenen sözlükle güvenilir biçimde eşleştirilemedi. Listeden tek bir işareti yeniden deneyin.";
+        }
         if (data.reason === "low_confidence") {
             return "Belirsiz: hareket görüldü ama model emin olamadı (güven %" +
                 Math.round(data.confidence * 100) + ", gereken %" + Math.round(data.threshold * 100) +
@@ -345,8 +348,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 data.execution_mode === "eager" ? "eager" : "";
             $("modelConnectionStatus").textContent = modelReady ?
                 ("Hazır" + (mode ? " (" + mode + ")" : "")) : "Hazır değil";
-            $("demoDataBadge").textContent = message;
-            show($("demoDataBadge"), !modelReady);
+            const labels = Array.isArray(data.labels) ? data.labels : [];
+            $("modelClassCount").textContent = modelReady && labels.length ? labels.length + " " : "";
+            $("supportedSigns").textContent = modelReady && labels.length ?
+                labels.join(", ") + "." : "Model sözlüğü hazır değil.";
+            $("demoDataBadge").textContent = data.experimental ?
+                "V3.1 — 30 kelimelik yerel deney" : message;
+            show($("demoDataBadge"), !modelReady || data.experimental === true);
         } catch (_) {
             $("modelConnectionStatus").textContent = "Bağlantı yok";
             $("demoDataBadge").textContent = "Model sunucusu yanıt vermedi.";

@@ -1,0 +1,8 @@
+{
+  "original_sklearn": "1.6.1",
+  "comparison_sklearn": "1.8.0",
+  "original_version_verified": false,
+  "synthetic_samples": 7325,
+  "maximum_abs_difference": 1.1102230246251565e-16,
+  "gate_decisions_equal": true
+}

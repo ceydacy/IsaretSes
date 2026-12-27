@@ -11,7 +11,7 @@ from .web_model_service import init_prediction
 from .web_prediction import prediction_bp, error
 
 
-def create_demo(bundle=None, execution_mode=None):
+def create_demo(bundle=None, execution_mode=None, model_variant="v2"):
     root = Path(__file__).resolve().parents[2]
     app = Flask(__name__, template_folder=str(root / "frontend/templates"),
                 static_folder=str(root / "frontend/static"), static_url_path="/static")
@@ -20,7 +20,7 @@ def create_demo(bundle=None, execution_mode=None):
     app.json.ensure_ascii = False
     app.jinja_loader = ChoiceLoader([FileSystemLoader(str(root / "ai/templates")), app.jinja_loader])
     CSRFProtect(app)
-    init_prediction(app, bundle, execution_mode=execution_mode)
+    init_prediction(app, bundle, execution_mode=execution_mode, model_variant=model_variant)
     app.register_blueprint(prediction_bp)
 
     @app.get("/")
@@ -41,11 +41,23 @@ def main():
     parser.add_argument("--port", type=int, default=5001)
     parser.add_argument("--execution-mode", choices=("graph", "eager"),
                         help="Varsayılan graph; MODEL_EXECUTION_MODE ile değiştirilebilir.")
+    parser.add_argument("--model-variant", choices=("v2","v31"), default="v2")
+    parser.add_argument("--check", action="store_true", help="Modeli yükle ve sentetik çalıştır; sunucu açma.")
     args = parser.parse_args()
-    app = create_demo(args.bundle, execution_mode=args.execution_mode)
+    if args.check:
+        from .web_model_service import _load
+        try:
+            engine = _load(args.bundle,args.execution_mode,args.model_variant)
+        except Exception as exc:
+            parser.exit(1, f"Model kontrolü başarısız: {exc}\n")
+        print(f"Model hazır: {len(engine.labels)} sınıf | {engine.execution_mode} | {engine.variant}")
+        print("Sentetik model yükleme kontrolü başarılı; gerçek işaret doğruluğu testi değildir.")
+        return
+    app = create_demo(args.bundle, execution_mode=args.execution_mode, model_variant=args.model_variant)
     status = app.extensions["isaretses_model"].status()
     if not status["ready"]:
-        parser.exit(1, "Model yüklenemedi. Önce live_recognition --check çalıştırın.\n")
+        parser.exit(1, "Model yüklenemedi. Aynı komuta --check ekleyerek model kontrolü yapın.\n")
+    print("Model:", status.get("variant"), "| Sınıf:", status["classes"])
     print("Çıkarım modu:", status.get("execution_mode", "belirtilmedi"))
     if status.get("fallback_from"):
         print("Graph başlangıcı başarısız; eager geri dönüşü etkin.")

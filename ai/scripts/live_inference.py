@@ -178,6 +178,9 @@ def _probabilities(pred):
 class RecognitionEngine:
     """Model çağrısını bağımlılık olarak alır; sentetik testlerde TF gerekmez."""
 
+    labels = LABELS
+    variant = "v2"
+
     def __init__(self, predict_fn, threshold: float = 0.65,
                  min_tracked_ratio: float = MIN_TRACKED_RATIO):
         if not 0 < threshold <= 1 or not 0 < min_tracked_ratio <= 1:
@@ -191,6 +194,12 @@ class RecognitionEngine:
         """Sentetik sıfır girdi yalnızca model boyut/çalışma denetimidir; tahmin sunmaz."""
         with self._lock:
             _probabilities(self.predict_fn(np.zeros((1, SEQUENCE_LENGTH, FEATURE_SIZE), np.float32)))
+
+    def _evaluate(self, batch):
+        pred = _probabilities(self.predict_fn(batch))
+        i = int(np.argmax(pred))
+        confidence = float(pred[i])
+        return LABELS[i], confidence, "low_confidence" if confidence < self.threshold else None
 
     def predict(self, keypoints, confidences) -> Prediction:
         started = perf_counter()
@@ -214,14 +223,11 @@ class RecognitionEngine:
             raise RuntimeError("Model ön işleme şeması bozulmuş.")
         with self._lock:
             inf_start = perf_counter()
-            pred = _probabilities(self.predict_fn(x[None, ...]))
+            word, confidence, reason = self._evaluate(x[None, ...])
             inference_ms = (perf_counter()-inf_start)*1000
-        i = int(np.argmax(pred))
-        confidence = float(pred[i])
-        if confidence < self.threshold:
-            return result("uncertain", confidence=confidence, reason="low_confidence",
-                          inference_ms=inference_ms)
-        return result("accepted", LABELS[i], confidence, inference_ms=inference_ms)
+        if reason:
+            return result("uncertain", confidence=confidence, reason=reason, inference_ms=inference_ms)
+        return result("accepted", word, confidence, inference_ms=inference_ms)
 
     def predict_payload(self, payload: dict) -> dict:
         """Faz 5 API adaptörü: ham resim/video değil, yalnız landmark dizileri."""
