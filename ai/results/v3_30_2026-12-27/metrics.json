@@ -1,0 +1,62 @@
+{
+  "experiment": "V3_30_experimental",
+  "class_count": 30,
+  "protocol": "AUTSL archive signer-independent split (31/6/6)",
+  "test_interpretation": "exploratory: same test signers reused from previous V2 work; not live camera validation",
+  "test_accuracy": 0.86,
+  "test_macro_f1": 0.8575582880228523,
+  "test_samples": 500,
+  "sample_counts": {
+    "train": 3726,
+    "val": 592,
+    "test": 500
+  },
+  "unknown_sample_counts": {
+    "val": 588,
+    "test": 588
+  },
+  "signer_counts": {
+    "train": 31,
+    "val": 6,
+    "test": 6
+  },
+  "preprocessing_skipped": {
+    "train_known": 0,
+    "val_known": 0,
+    "test_known": 0,
+    "val_unknown": 0,
+    "test_unknown": 0
+  },
+  "accuracy_target_met": true,
+  "macro_f1_target_met": true,
+  "validation_accuracy": 0.8783783783783784,
+  "validation_macro_f1": 0.8771963131637303,
+  "validation_gate_targets": {
+    "known_accepted_accuracy": 0.9,
+    "known_coverage": 0.6,
+    "unknown_false_accept_rate": 0.2
+  },
+  "validation_gate_selected": null,
+  "validation_gate_target_met": false,
+  "test_gate_kind": "diagnostic_only",
+  "test_gate": {
+    "threshold": 0.85,
+    "margin": 0.15,
+    "known_count": 500,
+    "known_accepted": 416,
+    "known_correct_accepted": 388,
+    "known_coverage": 0.832,
+    "known_accepted_accuracy": 0.9326923076923077,
+    "known_correct_rate": 0.776,
+    "unknown_count": 588,
+    "unknown_false_accepted": 359,
+    "unknown_false_accept_rate": 0.6105442176870748
+  },
+  "test_gate_goals_met": false,
+  "legacy_15_subset_accuracy_in_30_class_model": 0.8951612903225806,
+  "new_15_subset_accuracy_in_30_class_model": 0.8253968253968254,
+  "deployment_ready": false,
+  "training_augmentation": "one mild geometric variant per training sample, no mirroring",
+  "selected_epoch": 35,
+  "model_sha256": "ee2013df7d08dbe91ce310a2ad203aec4c4b0fe0454fd8210c0b5a924fac0ebc"
+}
