@@ -110,6 +110,13 @@ Belirsiz sonuçlar yanlış sayılmıştır. Yeni kod işareti elin kalktığı 
 başlatır, indiği andan yarım saniye sonra bitirir ve bel görünmüyorsa uyarır. Yarım saniye
 payı ve uyarı sınırı aynı 248 kayda bakılarak seçildiği için %81,5 biraz iyimser olabilir.
 
+### Gerçek kamera denemesi
+
+27.12.2026'da Ali Sadi Akkuş, MySQL'li tam sitede gerçek model ve kendi web kamerasıyla
+denedi. Düzeltmelerden önce sonuç "Belirsiz" idi; düzeltmelerden sonra kameradan uzaklaşınca
+yaptığı işaret doğru tanındı. Bu, kullanıcının bildirdiği tek bir başarılı denemedir;
+canlı doğruluk oranı değildir.
+
 Model tarafında kalan iki sınır eğitimle çözülebilir: kameraya yakın kullanıcı (eğitim
 verisini yakınlaştırarak çoğaltma) ve solak kullanıcı (aynalayarak çoğaltma).
 
@@ -126,8 +133,8 @@ Teslim için kişisel veri içermeyen dosyalar: `database/schema.sql`, `database
 
 ## Henüz yapılmayanlar
 
-- Gerçek kamera karşısında doğru yapılmış TİD işaretleriyle deneme. 27.12.2026'da gerçek
-  model MySQL'li tam siteye bağlandı; tahminler ortalama 5-27 ms sürdü (yapay veri).
+- 15 işaretin tamamının gerçek kamerayla, farklı kişilerle sistemli denenmesi ve canlı
+  doğruluk oranının ölçülmesi. 27.12.2026'da gerçek model MySQL'li tam siteye bağlandı; tahminler ortalama 5-27 ms sürdü (yapay veri).
 - Tanınmayan hareketlerin reddi: 60 rastgele yapay hareketin 47'sine model bir kelime
   verdi. Gerçek kamerayla ayrıca ölçülmeli.
 - MariaDB/XAMPP üzerinde deneme
