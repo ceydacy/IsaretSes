@@ -1,0 +1,23 @@
+{
+  "dictionary": {
+    "url": "https://data.chalearnlap.cvc.uab.cat/AuTSL/data/SignList_ClassId_TR_EN.csv",
+    "sha256": "43b4627505d1775be5c8cc95decc6ce8ed0f8fe39cfc42973d7af8f7d257403a",
+    "canonical_sha256": "2f69837605ef0254b063473831dfbcccaa95a6e650ff093ad6c1b7ab5022883f"
+  },
+  "archive": {
+    "url": "https://zenodo.org/records/6674324/files/AUTSL.zip?download=1",
+    "md5": "9ab967b75be4359833e7602895461ba5"
+  },
+  "train": {
+    "url": "https://data.chalearnlap.cvc.uab.cat/AuTSL/data/train/train_labels.csv",
+    "sha256": "13ab78789655d5ccde3a056968bc3c3433002a459d9ae383822bab5223e7b86c"
+  },
+  "val": {
+    "url": "https://datasets.sigma-sign-language.com/public/autsl/autsl_validation_labels.csv",
+    "sha256": "12e74248fb6199ad41fa58aa85b151966e6da31912ec109b790c6c6d627c773b"
+  },
+  "test": {
+    "url": "https://datasets.sigma-sign-language.com/public/autsl/autsl_test_labels.csv",
+    "sha256": "a3fe15717484beb2565fd812aba720afcccb36c43173f891ce31163af9137651"
+  }
+}

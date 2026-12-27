@@ -1,0 +1,152 @@
+[
+  {
+    "class_id": 173,
+    "source_token": "selam",
+    "label": "Selam"
+  },
+  {
+    "class_id": 93,
+    "source_token": "hoscakal",
+    "label": "Hoşça kal"
+  },
+  {
+    "class_id": 196,
+    "source_token": "tesekkur",
+    "label": "Teşekkür"
+  },
+  {
+    "class_id": 151,
+    "source_token": "ozur_dilemek",
+    "label": "Özür dilemek"
+  },
+  {
+    "class_id": 65,
+    "source_token": "evet",
+    "label": "Evet"
+  },
+  {
+    "class_id": 86,
+    "source_token": "hayir",
+    "label": "Hayır"
+  },
+  {
+    "class_id": 186,
+    "source_token": "tamam",
+    "label": "Tamam"
+  },
+  {
+    "class_id": 211,
+    "source_token": "yardim",
+    "label": "Yardım"
+  },
+  {
+    "class_id": 136,
+    "source_token": "nasil",
+    "label": "Nasıl"
+  },
+  {
+    "class_id": 138,
+    "source_token": "nerede",
+    "label": "Nerede"
+  },
+  {
+    "class_id": 30,
+    "source_token": "ben",
+    "label": "Ben"
+  },
+  {
+    "class_id": 175,
+    "source_token": "sen",
+    "label": "Sen"
+  },
+  {
+    "class_id": 217,
+    "source_token": "yemek",
+    "label": "Yemek"
+  },
+  {
+    "class_id": 94,
+    "source_token": "icmek",
+    "label": "İçmek"
+  },
+  {
+    "class_id": 200,
+    "source_token": "tuvalet",
+    "label": "Tuvalet"
+  },
+  {
+    "class_id": 15,
+    "source_token": "arkadas",
+    "label": "Arkadaş"
+  },
+  {
+    "class_id": 144,
+    "source_token": "okul",
+    "label": "Okul"
+  },
+  {
+    "class_id": 64,
+    "source_token": "ev",
+    "label": "Ev"
+  },
+  {
+    "class_id": 212,
+    "source_token": "yarin",
+    "label": "Yarın"
+  },
+  {
+    "class_id": 100,
+    "source_token": "iyi",
+    "label": "İyi"
+  },
+  {
+    "class_id": 122,
+    "source_token": "kotu",
+    "label": "Kötü"
+  },
+  {
+    "class_id": 29,
+    "source_token": "beklemek",
+    "label": "Beklemek"
+  },
+  {
+    "class_id": 111,
+    "source_token": "kim",
+    "label": "Kim"
+  },
+  {
+    "class_id": 137,
+    "source_token": "neden",
+    "label": "Neden"
+  },
+  {
+    "class_id": 164,
+    "source_token": "rica_etmek",
+    "label": "Rica etmek"
+  },
+  {
+    "class_id": 34,
+    "source_token": "biz",
+    "label": "Biz"
+  },
+  {
+    "class_id": 182,
+    "source_token": "siz",
+    "label": "Siz"
+  },
+  {
+    "class_id": 193,
+    "source_token": "telefon",
+    "label": "Telefon"
+  },
+  {
+    "class_id": 204,
+    "source_token": "var",
+    "label": "Var"
+  },
+  {
+    "class_id": 220,
+    "source_token": "yok",
+    "label": "Yok"
+  }
+]

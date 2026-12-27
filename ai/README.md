@@ -60,8 +60,17 @@ Dört sentetik 2B/3B giriş, eksik nokta ve hatalı şema testi geçti: [test ko
 
 ## V3 — 30 sınıf deneysel genişletme (27.12.2026)
 
-Bu dal yalnızca V3 eğitim ve değerlendirme deneyini içerir; ana daldaki V2 modeli, çalışan tanıma ekranı ve API değiştirilmez. Ölçümler henüz elde edilmemiştir.
+Bu dal yalnızca V3 eğitim ve değerlendirme deneyini içerir; ana daldaki V2 modeli, çalışan tanıma ekranı ve API değiştirilmez. V3 eğitimi tamamlanmıştır (%86 doğruluk, 0,857558 Macro F1); kapsam dışı reddetme hedefi sağlanmadığı için dağıtıma hazır değildir. [Doğrulanmış gerçek V3 sonuçları](results/v3_30_2026-12-27/README.md).
 
 - [V3 Colab eğitim defteri](notebooks/04_IsaretSes_AUTSL_V3_30.ipynb)
 - [Deney protokolü ve çalıştırma kılavuzu](docs/v3_30_experiment.md)
 - [Sentetik protokol testleri](scripts/test_autsl_v3_protocol.py)
+
+## V3.1 — deneysel reddetme iyileştirmesi
+
+V3 ağırlıklarını değiştirmeyen ve kapsam dışı sınıfları ayrı tutan doğrulama kontrollü ikili reddetme deneyi hazırlandı. Sonuç henüz ölçülmedi.
+
+- [V3.1 Colab defteri](notebooks/05_IsaretSes_AUTSL_V31_Rejector.ipynb)
+- [Protokol ve sınırlamalar](docs/v31_rejector.md)
+- [9 sentetik otomatik test](scripts/test_autsl_v31_rejector.py)
+
