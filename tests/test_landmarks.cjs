@@ -28,3 +28,13 @@ test("capture limit and reset", () => {
   assert.equal(buf.active,false);
   assert.equal(buf.keypoints.length,0);
 });
+test("y uses the same unit as x on wide frames", () => {
+  const frame = encode({leftHandLandmarks: group(21, 0.2)}, 480 / 640);
+  assert.deepEqual(frame.keypoints[33], [0.2, 0.1875, -0.1]);
+});
+test("frames without a hand are trimmed only at both ends", () => {
+  const buf = new CaptureBuffer(), empty = encode({}), hand = encode({leftHandLandmarks: group(21, 0.2)});
+  buf.start();
+  for (const f of [empty, empty, hand, empty, hand, empty]) buf.append(f);
+  assert.equal(buf.finish().keypoints.length, 3);
+});

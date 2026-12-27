@@ -3,14 +3,15 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
-const {CaptureBuffer, encode} = require("../frontend/static/js/landmarks.js");
+const LandmarkService = require("../frontend/static/js/landmarks.js");
 const script = fs.readFileSync(path.join(__dirname, "../frontend/static/js/recognition.js"), "utf8");
 const never = () => new Promise(() => {});
 const context2d = {
     drawImage() {}, clearRect() {}, beginPath() {}, arc() {}, fill() {}
 };
-function setup({hangSend = false, hangClose = false, startFails = false, modelData = {ready: true}} = {}) {
-    const els = new Map(), queue = new Map(), detectors = [];
+function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = false, startFails = false, modelData = {ready: true}} = {}) {
+    const els = new Map(), queue = new Map(), detectors = [], posts = [];
+    let clock = 0, frameTime = 0;
     let active = false, next = 0, stops = 0, attempts = 0;
     function element() {
         return {disabled: false, textContent: "", videoWidth: 640, videoHeight: 480,
@@ -26,7 +27,7 @@ function setup({hangSend = false, hangClose = false, startFails = false, modelDa
         send({image}) {
             assert.notEqual(image, $("cameraVideo")); // stable canvas snapshot
             if (hangSend && detectors.length === 1) return never();
-            this.cb({});
+            this.cb(result());
             return Promise.resolve();
         }
         close() {
@@ -36,7 +37,7 @@ function setup({hangSend = false, hangClose = false, startFails = false, modelDa
     }
     const window = {
         Dom: {show() {}, alertBox(el, msg) {el.textContent = msg;}},
-        LandmarkService: {CaptureBuffer, encode}, Holistic,
+        LandmarkService, Holistic,
         CameraService: {
             async start() {
                 attempts++;
@@ -46,7 +47,10 @@ function setup({hangSend = false, hangClose = false, startFails = false, modelDa
             stop() { active = false; stops++; },
             isActive() { return active; }
         },
-        ApiClient: {async get() {return {data: modelData, message: "Hazır"};}},
+        ApiClient: {
+            async get() {return {data: modelData, message: "Hazır"};},
+            async post(url, payload) {posts.push(payload); return {data: answer};}
+        },
         addEventListener() {}
     };
     const document = {
@@ -54,7 +58,7 @@ function setup({hangSend = false, hangClose = false, startFails = false, modelDa
         addEventListener(type, cb) { if (type === "DOMContentLoaded") cb(); }
     };
     vm.runInNewContext(script, {
-        document, window, AbortController, performance,
+        document, window, AbortController, performance: {now: () => clock},
         requestAnimationFrame(fn) { const id = ++next; queue.set(id, fn); return id; },
         cancelAnimationFrame(id) { queue.delete(id); },
         setTimeout(fn, ms) {return setTimeout(fn, ms <= 1500 ? 5 : ms);},
@@ -69,9 +73,10 @@ function setup({hangSend = false, hangClose = false, startFails = false, modelDa
         const [id, fn] = queue.entries().next().value;
         queue.delete(id);
         $("cameraVideo").currentTime += 1;
-        return fn(100);
+        frameTime += 33;
+        return fn(frameTime);
     }
-    return {$, click, frame, detectors, get active() {return active;}, get stops() {return stops;}};
+    return {$, click, frame, detectors, posts, wait(ms) {clock += ms;}, get active() {return active;}, get stops() {return stops;}};
 }
 
 test("camera starts, stops, and restarts repeatedly", async () => {
@@ -128,4 +133,40 @@ test("shows actual graph or eager execution mode", async () => {
     assert.equal(graph.$("modelConnectionStatus").textContent, "Hazır (grafik)");
     assert.equal(eager.$("modelConnectionStatus").textContent, "Hazır (eager)");
     assert.equal(legacy.$("modelConnectionStatus").textContent, "Hazır");
+});
+
+const points = n => Array.from({length: n}, () => ({x: 0.5, y: 0.5, z: 0, visibility: 1}));
+
+test("only frames with a hand are sent, and lowering the hand finishes the sign", async () => {
+    let hand = false;
+    const a = setup({
+        result: () => ({poseLandmarks: points(33), rightHandLandmarks: hand ? points(21) : undefined}),
+        answer: {status: "uncertain", reason: "low_confidence", confidence: 0.4, threshold: 0.65}
+    });
+    await new Promise(resolve => setImmediate(resolve));
+    const run = async n => { for (let i = 0; i < n; i++) { a.wait(33); await a.frame(); } };
+    await a.click("startCameraBtn");
+    await run(1);
+    await a.click("captureBtn");
+    await run(20); // the hand is still on the mouse
+    assert.equal(a.$("frameCount").textContent, 0);
+    assert.equal(a.$("detectionStatus").textContent, "Elinizi kameraya gösterin");
+    hand = true;
+    await run(40);
+    hand = false;
+    await run(30);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(a.posts.length, 1);
+    assert.equal(a.posts[0].keypoints.length, 40);
+    assert.equal(a.posts[0].keypoints[0][0][1], 0.375); // 480/640 aspect correction
+    assert.match(a.$("uncertainGestureAlert").textContent, /güven %40, gereken %65/);
+    await a.click("stopCameraBtn");
+});
+
+test("missing shoulders are reported before capture", async () => {
+    const a = setup({result: () => ({rightHandLandmarks: points(21)})});
+    await a.click("startCameraBtn");
+    await a.frame();
+    assert.match(a.$("detectionStatus").textContent, /Omuzlarınız görünmüyor/);
+    await a.click("stopCameraBtn");
 });

@@ -12,6 +12,8 @@ document.addEventListener("DOMContentLoaded", () => {
     let scriptPromise = null, progress = "";
     // Large MediaPipe files and their uncompressed sizes (bytes) for the progress display.
     const assets = {"holistic_solution_packed_assets.data": 16877755, "pose_landmark_heavy.tflite": 27709200};
+    const READY = "Hazır — “İşareti Başlat” düğmesine basıp işareti yapın";
+    let handSeen = 0;
     const status = message => { $("detectionStatus").textContent = message; };
     const warn = message => alertBox($("uncertainGestureAlert"), message, "warning");
     const fail = message => alertBox($("cameraErrorAlert"), message);
@@ -100,7 +102,18 @@ document.addEventListener("DOMContentLoaded", () => {
         })).catch(error => { scriptPromise = null; throw error; });
         return scriptPromise;
     }
-    function draw(frame) {
+    // The server explains every uncertain result; tell the user what to change.
+    function explain(data) {
+        if (data.reason === "low_confidence") {
+            return "Belirsiz: hareket görüldü ama model emin olamadı (güven %" +
+                Math.round(data.confidence * 100) + ", gereken %" + Math.round(data.threshold * 100) +
+                "). İşareti daha net ve tek seferde yapın.";
+        }
+        if (data.reason === "insufficient_frames") return "Belirsiz: işaret çok kısa sürdü. Biraz daha yavaş yapın.";
+        return "Belirsiz: karelerin yalnızca %" + Math.round((data.tracked_ratio || 0) * 100) +
+            " kadarında iki omuz ve el birlikte görüldü. Geriye çekilin, ışığı artırın, elinizi kadrajda tutun.";
+    }
+    function draw(frame, heightRatio) {
         if (!video.videoWidth) return;
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -110,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (frame.confidences[i] < 0.5) return;
             ctx.fillStyle = i < 33 ? "#62d4f0" : "#f9d45c";
             ctx.beginPath();
-            ctx.arc(x * canvas.width, y * canvas.height, 3, 0, Math.PI * 2);
+            ctx.arc(x * canvas.width, y / heightRatio * canvas.height, 3, 0, Math.PI * 2);
             ctx.fill();
         });
     }
@@ -210,12 +223,29 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (session !== current) return;
                 if (!current.ready) {
                     current.ready = true;
-                    status("Hazır — “İşareti Başlat” düğmesine basıp işareti yapın");
+                    status(READY);
                     update();
                 }
-                const frame = window.LandmarkService.encode(result);
-                draw(frame);
+                const heightRatio = input.width && input.height ? input.height / input.width : 1;
+                const frame = window.LandmarkService.encode(result, heightRatio);
+                draw(frame, heightRatio);
+                const hand = window.LandmarkService.hasHand(frame.confidences);
+                if (!pending) {
+                    status(!window.LandmarkService.hasShoulders(frame.confidences) ?
+                        "Omuzlarınız görünmüyor — geriye çekilin" :
+                        !capture.active ? READY :
+                        hand ? "İşaret yakalanıyor — bitince elinizi indirin" : "Elinizi kameraya gösterin");
+                }
                 if (capture.active) {
+                    // Wait for the hand; the mouse click itself is not part of the sign.
+                    if (!hand && !capture.keypoints.length) return;
+                    if (hand) {
+                        if (!capture.keypoints.length) startTimer();
+                        handSeen = performance.now();
+                    } else if (performance.now() - handSeen > 800) {
+                        finishCapture();
+                        return;
+                    }
                     const more = capture.append(frame);
                     frames();
                     if (!more) { cancelCapture(); warn("Kare sınırı aşıldı. Daha kısa bir işaret yakalayın."); status("Hazır"); }
@@ -243,26 +273,36 @@ document.addEventListener("DOMContentLoaded", () => {
         if (session?.ready) status("Hazır");
     });
     $("speakResultBtn").addEventListener("click", speak);
+    function startTimer() {
+        clearTimer();
+        timer = setTimeout(() => {
+            const seen = capture.keypoints.length;
+            cancelCapture();
+            warn(seen ? "8 saniye sınırı aşıldı. Tek bir kısa işaret deneyin." :
+                "Eliniz kamerada görünmedi. Elinizi omuzlarınızla birlikte kadraja alın.");
+            status("Hazır");
+        }, 8000);
+    }
     button.addEventListener("click", async () => {
         if (!session?.ready || !modelReady || pending) return;
         if (!capture.active) {
             clearResult();
             capture.start();
             frames();
-            status("İşaret yakalanıyor…");
-            timer = setTimeout(() => {
-                cancelCapture();
-                warn("8 saniye sınırı aşıldı. Tek bir kısa işaret deneyin.");
-                status("Hazır");
-            }, 8000);
+            status("Elinizi kameraya gösterin");
+            startTimer();
             update();
             return;
         }
+        await finishCapture();
+    });
+    async function finishCapture() {
         clearTimer();
         const payload = capture.finish();
         update();
         if (payload.keypoints.length < 10) {
-            warn("Yeterli kare yakalanmadı. İşareti tekrar deneyin.");
+            warn(payload.keypoints.length ? "İşaret çok kısa sürdü. Biraz daha yavaş yapın." :
+                "Eliniz kamerada görünmedi. Elinizi omuzlarınızla birlikte kadraja alın.");
             status("Belirsiz");
             return;
         }
@@ -284,7 +324,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 status("Tahmin tamamlandı");
                 if ($("autoSpeakSwitch").checked) speak();
             } else {
-                warn("Belirsiz: işaret veya görüntü yeterince güvenilir değil. Tekrar deneyin.");
+                warn(explain(data));
                 status("Belirsiz");
             }
         } catch (error) {
@@ -294,7 +334,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } finally {
             if (requestId === revision) { pending = false; update(); }
         }
-    });
+    }
     window.addEventListener("pagehide", () => endSession());
     async function modelStatus() {
         try {

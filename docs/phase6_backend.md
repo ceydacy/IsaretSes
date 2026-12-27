@@ -77,6 +77,21 @@ Her adres 25 kez (giriş 5 kez) Flask test istemcisiyle ölçüldü; ağ süresi
   (27.12.2026). Artık dosyalar önce, yüzdesi gösterilerek indirilir. Ayrı bir Chrome'da
   sahte kamerayla hazır olma süresi: boş önbellekle 30 saniye, sonraki açılışta 2 saniye.
 
+## Canlı denemede "Belirsiz" sonucu (27.12.2026)
+
+İlk kamera denemesinde tanıma yalnızca "Belirsiz" verdi. O denemelerin nedeni kayıtlı
+değildir. İncelemede bulunan ve düzeltilenler (`landmarks.js`, `recognition.js`):
+
+- Fareye uzanırken geçen elsiz kareler işarete dahil ediliyordu. 2 saniyelik kayıtta 1
+  saniye el görünmezse istek model çalışmadan reddediliyordu. Artık yalnızca elin
+  göründüğü aralık gönderilir; el indirilince işaret kendiliğinden biter.
+- Eğitim videoları kare (512x512), web kamerası yataydır. Koordinatlar en-boy oranına
+  göre düzeltilmiyordu. 100 yapay harekette bu hata 16:9 oranında 32, 4:3 oranında 4
+  sonucu değiştirdi. `ai/scripts/live_recognition.py` aynı düzeltmeyi henüz içermez.
+- Sayfa belirsizliğin nedenini göstermiyordu; artık kadraj, süre veya düşük güven yazılır.
+
+Bu düzeltmelerin gerçek işaretlerdeki tanıma oranına etkisi henüz ölçülmedi.
+
 ## Yedekleme
 
 Komutlar: [database/README.md](../database/README.md#yedekleme)
