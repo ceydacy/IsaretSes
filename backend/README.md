@@ -98,3 +98,8 @@ bu ve proxy arkasında gerçek IP adresinin alınması ele alınacaktır.
 ## Faz 5 model bağlantısı — entegrasyon dalı
 
 Önceden yalnız hazır-değil yanıtı döndüren model endpoint'i artık yerel v2 paketini kullanabilen bir ortak servis ile bağlanmıştır. MySQL kurulumunu gerektirmeyen aynı tanıma ekranı ve tam uygulama yönergeleri: [Faz 5 entegrasyon kılavuzu](../ai/docs/phase5_web_integration.md). Gerçek Flask/MySQL ve tarayıcı kabul testi henüz tamamlanmadı.
+
+
+## 29 Aralık — V2 teslim kapsamı
+
+Teslim için 15 işaretli V2 sürümü seçilmiştir. 30 işaretli deneysel model kullanılmaz. Güncel ölçüm, bekleyen kabul testleri ve çalıştırma yönergeleri: [V2 teslim ve son kabul kaydı](../docs/teslim_v2.md).

@@ -29,6 +29,22 @@
 
 ---
 
+## Teslim sürümü ve ölçülen sonuçlar (29.12.2026)
+
+Teslim kapsamı 15 izole TİD işaretini destekleyen **AUTSL V2 (CNN + BiLSTM)** modelidir. 30 işaretlik genişletme ayrı bir gelecek çalışmasıdır; ana uygulamaya dahil değildir.
+
+| Ölçüt | Gerçek sonuç |
+|---|---:|
+| Çevrimdışı test doğruluğu (248 örnek) | %88,71 |
+| Macro F1 | 0,8896 |
+| Sentetik girdilerle ortalama yerel test API süresi (graph) | 20,58 ms |
+
+Sonuçlar [V2 değerlendirmesinden](ai/results/improved_2026-12-25/metrics.json) ve [performans kaydından](ai/results/performance_2026-12-25/README.md) alınmıştır; canlı kamera doğruluğu ve uçtan uca gecikme değildir. Sözlük, eğitim ve etkinlikler için başlangıç verileri demo/taslak niteliğindedir. Son cihaz ve tam sistem kabulü ayrıca yapılır.
+
+**[V2 teslim / kurulum / son kabul kılavuzu](docs/teslim_v2.md)**
+
+---
+
 ## Proje Yapısı
 
 ```text

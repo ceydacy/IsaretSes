@@ -57,3 +57,8 @@ Dört sentetik 2B/3B giriş, eksik nokta ve hatalı şema testi geçti: [test ko
 ## Faz 4 — Yerel model çalıştırma
 
 İyileştirilmiş v2 ZIP paketini özel yerel klasörde saklayarak [kamera kılavuzundaki](docs/phase4_live_recognition.md) adımları izleyin. [Ortak çıkarım motoru](scripts/live_inference.py), [canlı kamera uygulaması](scripts/live_recognition.py) ve [otomatik testler](scripts/test_live_inference.py).
+
+
+## 29 Aralık — V2 teslim kapsamı
+
+Teslim için 15 işaretli V2 sürümü seçilmiştir. 30 işaretli deneysel model kullanılmaz. Güncel ölçüm, bekleyen kabul testleri ve çalıştırma yönergeleri: [V2 teslim ve son kabul kaydı](../docs/teslim_v2.md).
