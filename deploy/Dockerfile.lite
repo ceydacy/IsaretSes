@@ -1,0 +1,18 @@
+# Experimental server-side LiteRT image; original app image remains unchanged.
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1 APP_ENV=production OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+WORKDIR /app
+COPY requirements-backend.txt /app/requirements-backend.txt
+RUN python -m pip install --no-cache-dir -r requirements-backend.txt numpy==1.26.4 ai-edge-litert==2.4.1 gunicorn==23.0.0 \
+    && python -m pip check
+COPY backend /app/backend
+COPY frontend /app/frontend
+COPY migrations /app/migrations
+COPY database/seed_data.json /app/database/seed_data.json
+COPY ai/scripts/live_inference.py ai/scripts/openhands_features.py ai/scripts/web_model_service.py ai/scripts/web_prediction.py ai/scripts/lite_inference.py /app/ai/scripts/
+COPY deploy/gate.py deploy/wsgi.py deploy/lite_web_probe.py /app/deploy/
+COPY run.py /app/run.py
+RUN useradd --create-home --uid 10001 isaretses
+USER 10001
+EXPOSE 8000
+CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "1", "--threads", "2", "--timeout", "120", "--error-logfile", "-", "deploy.wsgi:app"]
