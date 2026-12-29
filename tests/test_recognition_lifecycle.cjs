@@ -14,7 +14,10 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
     let clock = 0, frameTime = 0;
     let active = false, next = 0, stops = 0, attempts = 0;
     function element() {
-        return {disabled: false, textContent: "", videoWidth: 640, videoHeight: 480,
+        const classes = new Set();
+        return {disabled: false, checked: false, textContent: "", videoWidth: 640, videoHeight: 480,
+            classList: {toggle(name, on) {on ? classes.add(name) : classes.delete(name);},
+                contains(name) {return classes.has(name);}},
             readyState: 4, currentTime: 1, handlers: {},
             addEventListener(type, fn) { this.handlers[type] = fn; },
             getContext() { return context2d; }};
@@ -26,6 +29,7 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
         onResults(cb) { this.cb = cb; }
         send({image}) {
             assert.notEqual(image, $("cameraVideo")); // stable canvas snapshot
+            assert.equal(image.classList.contains("is-preview-flipped"), false);
             if (hangSend && detectors.length === 1) return never();
             this.cb(result());
             return Promise.resolve();
@@ -78,6 +82,23 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
     }
     return {$, click, frame, detectors, posts, wait(ms) {clock += ms;}, get active() {return active;}, get stops() {return stops;}};
 }
+
+test("preview defaults to unmirrored and flipping affects both visible layers only", async () => {
+    const a = setup();
+    const toggle = a.$("flipPreviewSwitch");
+    const video = a.$("cameraVideo"), canvas = a.$("landmarkCanvas");
+    assert.equal(toggle.checked, false);
+    for (const el of [video, canvas]) assert.equal(el.classList.contains("is-preview-flipped"), false);
+    await a.click("startCameraBtn");
+    toggle.checked = true;
+    toggle.handlers.change();
+    for (const el of [video, canvas]) assert.equal(el.classList.contains("is-preview-flipped"), true);
+    await a.frame(); // detector input is still unmirrored
+    toggle.checked = false;
+    toggle.handlers.change();
+    for (const el of [video, canvas]) assert.equal(el.classList.contains("is-preview-flipped"), false);
+    await a.click("stopCameraBtn");
+});
 
 test("camera starts, stops, and restarts repeatedly", async () => {
     const a = setup();
@@ -135,7 +156,7 @@ test("shows actual graph or eager execution mode", async () => {
     assert.equal(legacy.$("modelConnectionStatus").textContent, "Hazır");
 });
 
-const points = n => Array.from({length: n}, () => ({x: 0.5, y: 0.5, z: 0, visibility: 1}));
+const points = n => Array.from({length: n}, () => ({x: 0.23, y: 0.5, z: 0, visibility: 1}));
 
 test("only frames with a hand are sent, and lowering the hand finishes the sign", async () => {
     let hand = false;
@@ -152,12 +173,15 @@ test("only frames with a hand are sent, and lowering the hand finishes the sign"
     assert.equal(a.$("frameCount").textContent, 0);
     assert.equal(a.$("detectionStatus").textContent, "İşareti yapın");
     hand = true;
+    a.$("flipPreviewSwitch").checked = true;
+    a.$("flipPreviewSwitch").handlers.change();
     await run(40);
     hand = false;
     await run(30);
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(a.posts.length, 1);
     assert.equal(a.posts[0].keypoints.length, 40);
+    assert.equal(a.posts[0].keypoints[0][0][0], 0.23);
     assert.equal(a.posts[0].keypoints[0][0][1], 0.375); // 480/640 aspect correction
     assert.match(a.$("uncertainGestureAlert").textContent, /güven %40, gereken %65/);
     await a.click("stopCameraBtn");
