@@ -5,7 +5,7 @@ from pathlib import Path
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from backend import create_app
-from deploy.gate import AcademicDemoGate
+from deploy.gate import AcademicDemoGate, CodespacesCanonicalHost
 
 
 def required(name):
@@ -37,6 +37,11 @@ def build_application():
         raise RuntimeError("Only the verified 15-class V2 model may run in this demo.")
     app = create_app("production")
     app.config["TRUSTED_HOSTS"] = hosts
+    # GitHub forwards Host as localhost:8000 (observed in the real Codespace).
+    # Only for one explicitly configured Codespaces origin and the trusted
+    # loopback reverse proxy. The HTTPS/authentication gate stays outside it.
+    if proxy_count == "1" and len(hosts) == 1 and CodespacesCanonicalHost.matches(hosts[0]):
+        app.wsgi_app = CodespacesCanonicalHost(app.wsgi_app, hosts[0])
     app.wsgi_app = AcademicDemoGate(
         app.wsgi_app, required("DEMO_ACCESS_USER"), required("DEMO_ACCESS_PASSWORD")
     )
