@@ -35,6 +35,8 @@ def create_app(config_name=None):
     from ai.scripts.web_model_service import init_prediction
     init_prediction(app)
     register_blueprints(app)
+    from backend.pwa import pwa_bp
+    app.register_blueprint(pwa_bp)
     register_error_handlers(app)
     register_commands(app)
     return app

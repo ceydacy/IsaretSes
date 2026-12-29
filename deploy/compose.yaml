@@ -1,0 +1,53 @@
+# Restricted academic deployment, for an authorized Linux x86_64 server.
+# The app binds only on the server's loopback; HTTPS must be configured separately.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: isaretses_db
+      MYSQL_USER: isaretses_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Configure an independent database password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configure an independent root password}
+    volumes:
+      - academic_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      FLASK_DEBUG: "0"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: isaretses_db
+      DB_USER: isaretses_app
+      DB_PASSWORD: ${DB_PASSWORD:?Configure an independent database password}
+      SECRET_KEY: ${SECRET_KEY:?Configure a strong secret}
+      MODEL_BUNDLE: /models/v2.zip
+      MODEL_EXECUTION_MODE: graph
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Configure approved hostname}
+      ACADEMIC_DEPLOYMENT_APPROVED: ${ACADEMIC_DEPLOYMENT_APPROVED:-no}
+      DEMO_ACCESS_USER: ${DEMO_ACCESS_USER:?Configure demo username}
+      DEMO_ACCESS_PASSWORD: ${DEMO_ACCESS_PASSWORD:?Configure demo password}
+      TRUSTED_PROXY_COUNT: "1"
+    volumes:
+      - type: bind
+        source: ${V2_MODEL_HOST_PATH:?Mount the authorized V2 ZIP}
+        target: /models/v2.zip
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+volumes:
+  academic_db:

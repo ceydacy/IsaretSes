@@ -1,0 +1,7 @@
+-r ../requirements-backend.txt
+# Linux x86_64 runtime only. No Windows-only tensorflow-intel, OpenCV, MediaPipe
+# desktop or training dependencies; MediaPipe runs in the user's browser.
+numpy==1.26.4
+tensorflow-cpu==2.16.1
+keras==3.16.0
+gunicorn==23.0.0

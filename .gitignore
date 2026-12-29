@@ -240,3 +240,8 @@ ai/models/local/
 
 # Veritabanı yedekleri kişisel veri içerir
 backups/
+
+# Restricted academic deployment: only configuration templates are versioned
+deploy/.env.academic
+deploy/private/
+deploy/*.zip
