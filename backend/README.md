@@ -12,7 +12,7 @@ Python 3.11.9, Flask, SQLAlchemy ve MySQL 8.4 ile geliştirilen REST API.
 | 1 | Veritabanı, modeller, migration, testler | Tamamlandı |
 | 2 | Kayıt, giriş, yetkilendirme | Tamamlandı |
 | 3 | REST API, içerik yönetimi, yönetici API'leri | Tamamlandı |
-| 4 | Sayfalar ve frontend bağlantısı | Tamamlandı; ekipçe gözden geçirilecek |
+| 4 | Sayfalar ve frontend bağlantısı | Tamamlandı; ekip teknik kabulü 29.12.2026 tarihinde bildirildi |
 | 5 | Yapay zekâ modeli entegrasyonu | Bağlandı; model paketi yerelde gerekir |
 | 6 | Güvenlik, performans, yedekleme | Backend tamamlandı: [rapor](../docs/phase6_backend.md) |
 
@@ -91,10 +91,14 @@ veritabanında çalışmazlar.
 - Çerez `HttpOnly` ve `SameSite=Lax`; yayında ayrıca `Secure` (yalnızca HTTPS).
 
 Bilinen sınırlar: İstek sayaçları uygulamanın belleğindedir; yeniden başlatınca
-sıfırlanır ve birden çok sunucu işlemi arasında paylaşılmaz. Faz 7'de sunucu seçilirken
-bu ve proxy arkasında gerçek IP adresinin alınması ele alınacaktır.
+sıfırlanır ve birden çok sunucu işlemi arasında paylaşılmaz. Kalıcı yayın kapsam dışıdır; ileride yayınlanacaksa bu ve proxy arkasında gerçek IP adresinin alınması ele alınmalıdır.
 
 
 ## Faz 5 model bağlantısı — entegrasyon dalı
 
-Önceden yalnız hazır-değil yanıtı döndüren model endpoint'i artık yerel v2 paketini kullanabilen bir ortak servis ile bağlanmıştır. MySQL kurulumunu gerektirmeyen aynı tanıma ekranı ve tam uygulama yönergeleri: [Faz 5 entegrasyon kılavuzu](../ai/docs/phase5_web_integration.md). Gerçek Flask/MySQL ve tarayıcı kabul testi henüz tamamlanmadı.
+Önceden yalnız hazır-değil yanıtı döndüren model endpoint'i artık yerel v2 paketini kullanabilen bir ortak servis ile bağlanmıştır. MySQL kurulumunu gerektirmeyen aynı tanıma ekranı ve tam uygulama yönergeleri: [Faz 5 entegrasyon kılavuzu](../ai/docs/phase5_web_integration.md). 29.12.2026 tarihinde ekip tam yerel uygulamanın Faz 6 teknik kabulünü tamamladığını bildirdi.
+
+
+## 29 Aralık — V2 teslim kapsamı
+
+Teslim için 15 işaretli V2 sürümü seçilmiştir. 30 işaretli deneysel model kullanılmaz. Güncel ölçüm, teknik kabul durumu ve çalıştırma yönergeleri: [V2 teslim ve son kabul kaydı](../docs/teslim_v2.md).

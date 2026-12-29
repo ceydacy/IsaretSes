@@ -1,5 +1,8 @@
 # Faz 6 — Sistem ve gönüllü kullanıcı testleri
 
+> **29.12.2026 kapanış notu:** Ekip Faz 6 teknik sistem kabulünü tamamladığını bildirdi. Aşağıdaki önceki test planı ve boş şablonlar tarihsel kayıt olarak korunmuştur. Bireysel cihaz, doğrulanmış canlı doğruluk, fiziksel uçtan uca gecikme ve gönüllü ölçümleri için ayrıntılı yeni veri bildirilmemiştir. Güncel sonuç: [V2 teslim ve son kabul kaydı](../../docs/teslim_v2.md).
+
+
 **İşaretSes – Bartın Üniversitesi | Başlangıç: 25.12.2026**
 
 **Durum:** Ceyda'nın yerel web tahmini ve manuel Türkçe seslendirme kabulü tamamlandı. Tam Flask/MySQL sistemi, doğrulanmış TİD işaretleri, gönüllü katılımı, gecikme ve memnuniyet ölçümleri henüz tamamlanmadı. Aşağıdaki liste plan ve kayıt şablonudur; yapılmış sonuç değildir.
@@ -109,3 +112,7 @@ python -m unittest ai.scripts.test_live_inference ai.scripts.test_web_model_serv
 | **Python toplam** | **42 / 42** |
 
 Terminal: `Ran 42 tests in 0.362s`, `OK`. Başarısız: 0; atlanan: 0. Önceki geliştirme ortamında ayrıca 7/7 JavaScript testi başarılıydı. Bunlar sentetik/otomatik yazılım kontrolleridir; gerçek TİD doğruluğu, tüm Flask/MySQL uygulamasının entegrasyonu veya gönüllü kullanıcı testi değildir. Yeni web sürümünde 50 ms istek-sonuç gözlemi ve önceki manuel seslendirme kanıtı mevcuttur. Graph/eager çalışma durumu ve yeni saha gecikme ölçümleri ayrıca teyit edilecektir.
+
+## 6. 29.12.2026 teknik kapanış
+
+Ekip teknik kabulü tamamladığını bildirdi. Ceyda'nın 29 Aralık Windows terminal çıktısında 42/42 Python ve 14/14 JavaScript testi başarılıdır; hata ve atlama yoktur. Tam Flask/MySQL uygulamasının yerel çalışması da bildirildi. Bu sonuçlar, önceki 25 Aralık deneylerine ek kapanış kanıtıdır. Saha doğruluğu, fiziksel uçtan uca gecikme, gönüllü sayısı ve memnuniyet için sistematik yeni ölçümler paylaşılmadığından başarı iddia edilmez. 15 sınıflı V2 yerel ders teslimi korunur; 30 sınıf ve kalıcı hosting çalışmaları kapsam dışıdır. Ayrıntılar: [son kabul kaydı](../../docs/teslim_v2.md).

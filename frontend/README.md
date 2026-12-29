@@ -70,3 +70,8 @@ frontend/
 
 ## Yerel Çalıştırma Notu
 Frontend şablonları Flask backend üzerinden sunulur (`python -m flask run`). Sayfa ve yetki testleri için proje kök dizininde `pytest tests/test_pages.py` çalıştırılabilir.
+
+
+## 29 Aralık — V2 teslim kapsamı
+
+Teslim için 15 işaretli V2 sürümü seçilmiştir. 30 işaretli deneysel model kullanılmaz. Güncel ölçüm, ekipçe tamamlandığı bildirilen teknik kabul ve çalıştırma yönergeleri: [V2 teslim ve son kabul kaydı](../docs/teslim_v2.md).
