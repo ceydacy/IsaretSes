@@ -1,0 +1,61 @@
+# Completely independent temporary DB and app. NO host ports are published.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: isaretses_lite_test
+      MYSQL_USER: isaretses_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    volumes:
+      - probe_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.lite
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 1
+    environment:
+      APP_ENV: production
+      FLASK_DEBUG: "0"
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: isaretses_lite_test
+      DB_USER: isaretses_app
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      SECRET_KEY: ${SECRET_KEY:?}
+      MODEL_BUNDLE: /models/v2.zip
+      MODEL_EXECUTION_MODE: litert
+      MODEL_LITE_DIR: /models/lite
+      ALLOWED_HOSTS: lite-probe.invalid
+      ACADEMIC_DEPLOYMENT_APPROVED: "yes"
+      DEMO_ACCESS_USER: lite-probe
+      DEMO_ACCESS_PASSWORD: ${DEMO_ACCESS_PASSWORD:?}
+      TRUSTED_PROXY_COUNT: "1"
+    volumes:
+      - type: bind
+        source: ${PROBE_BUNDLE:?}
+        target: /models/v2.zip
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${PROBE_LITE_DIR:?}
+        target: /models/lite
+        read_only: true
+        bind:
+          create_host_path: false
+networks:
+  default:
+    internal: true
+volumes:
+  probe_db:
