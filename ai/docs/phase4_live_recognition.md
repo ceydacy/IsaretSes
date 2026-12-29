@@ -68,7 +68,7 @@ python -m ai.scripts.live_recognition --bundle "%USERPROFILE%\Downloads\results_
 | Model | `v2_conv_bilstm` |
 | Model SHA-256 (gerçek sağlanan paket) | `ecfe7192f9f2a6b1c50e05704a0bc6ea5e58b7ee725e4377bee12fd1b1313733` |
 
-[Aynı OpenHands çıkarım betiği](https://github.com/AI4Bharat/OpenHands/blob/main/scripts/mediapipe_extract.py) normalleştirilmiş MediaPipe koordinatlarını ve vücut/el nokta sırasını kullanır. Masaüstü varsayılanı mevcut kamera prototipiyle uyumlu MediaPipe model_complexity=1'dir; veri seti çıkarım betiği complexity=2 kullanır. Daha yakın ayar için `--complexity 2` seçeneği vardır; bu ayar ve farklı kamera koşullarının etkisi gerçek test ile ölçülecektir. Koordinatlar ayna uygulanmadan elde edilir, yalnız önizleme aynalanır.
+[Aynı OpenHands çıkarım betiği](https://github.com/AI4Bharat/OpenHands/blob/main/scripts/mediapipe_extract.py) normalleştirilmiş MediaPipe koordinatlarını ve vücut/el nokta sırasını kullanır. Masaüstü varsayılanı mevcut kamera prototipiyle uyumlu MediaPipe model_complexity=1'dir; veri seti çıkarım betiği complexity=2 kullanır. Daha yakın ayar için `--complexity 2` seçeneği vardır; bu ayar ve farklı kamera koşullarının etkisi gerçek test ile ölçülecektir. Koordinatlar ve canlı masaüstü önizlemesi ayna uygulanmadan elde edilir. Web ekranında varsayılan aynasızdır; isteğe bağlı yatay çevirme yalnız görüntü ve çizilen noktaların görünümünü değiştirir, model girdisini değiştirmez.
 
 Yerel model paketi okunurken yalnız sözlük, yapılandırma ve Keras arşivi kullanılır; ZIP tamamı disk üzerine açılmaz. Geçici model dosyası yüklemeden sonra kaldırılır. Kameradan alınan görüntüler ve landmark dizileri bellekte kalır; görüntü veya koordinat kaydetme ve ağ aktarımı yoktur. Normal kullanımda sonuçlar dosyaya yazılmaz.
 
