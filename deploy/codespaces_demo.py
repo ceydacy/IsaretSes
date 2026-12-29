@@ -116,6 +116,11 @@ def verify_service(config):
     health = json.loads(body).get("data", {})
     if s != 200 or health.get("application") != "ok" or health.get("database") != "ok":
         raise RuntimeError("Flask/MySQL hazır değil.")
+    s, _, body = request("/api/health", "localhost:8000", auth)
+    if s != 200 or json.loads(body).get("data", {}).get("database") != "ok":
+        raise RuntimeError("Codespaces localhost proxy Host eşlemesi çalışmıyor.")
+    if request("/api/health", "unapproved.invalid", auth)[0] != 400:
+        raise RuntimeError("Onaysız Host reddedilmedi.")
     s, _, body = request("/api/model/status", host, auth, timeout=120)
     result = json.loads(body).get("data", {})
     if s != 200 or result.get("ready") is not True or result.get("classes") != 15:
