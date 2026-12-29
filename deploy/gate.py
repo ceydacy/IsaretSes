@@ -6,6 +6,7 @@ application port directly. Credentials are not part of the Flask database.
 import base64
 import binascii
 import hmac
+import re
 
 
 class AcademicDemoGate:
@@ -47,3 +48,37 @@ class AcademicDemoGate:
             *extra,
         ])
         return [body]
+
+
+class CodespacesCanonicalHost:
+    """GitHub's confirmed localhost:8000 proxy Host maps to one approved origin.
+
+    Used only inside the HTTPS/password gate for a configured Codespaces origin.
+    Never trusts a client-supplied X-Forwarded-Host. Keeps Flask's strict host
+    and CSRF same-origin checks on the browser-visible HTTPS origin.
+    """
+
+    @staticmethod
+    def matches(host):
+        return isinstance(host, str) and re.fullmatch(
+            r"[a-z0-9][a-z0-9-]{0,120}-8000\.app\.github\.dev", host
+        ) is not None
+
+    def __init__(self, app, canonical_host):
+        if not self.matches(canonical_host):
+            raise ValueError("A single explicit Codespaces HTTPS hostname is required.")
+        self.app = app
+        self.canonical_host = canonical_host
+
+    def __call__(self, environ, start_response):
+        host = environ.get("HTTP_HOST", "").lower()
+        if environ.get("wsgi.url_scheme") != "https":
+            return AcademicDemoGate._error(start_response, "403 Forbidden", b"HTTPS required.")
+        if host not in {self.canonical_host, self.canonical_host + ":443", "localhost:8000"}:
+            return AcademicDemoGate._error(start_response, "400 Bad Request", b"Invalid host.")
+        clean = dict(environ)
+        clean["HTTP_HOST"] = self.canonical_host
+        clean["SERVER_NAME"] = self.canonical_host
+        clean["SERVER_PORT"] = "443"
+        clean.pop("HTTP_X_FORWARDED_HOST", None)
+        return self.app(clean, start_response)
