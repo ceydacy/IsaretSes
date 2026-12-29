@@ -65,7 +65,7 @@ IsaretSes/
 
 ---
 
-## Hızlı Kurulum Notu
+### Hızlı Kurulum Notu
 
 1. Ortam değişkenlerini `.env.example` dosyasından `.env` olarak kopyalayıp doldurun.
 2. Python sanal ortamı oluşturup bağımlılıkları kurun (`requirements.txt` ve `requirements-backend.txt`).
