@@ -228,19 +228,25 @@ class TestCameraLoop(unittest.TestCase):
             released=False
             def isOpened(self): return True
             def set(self,*args): return True
-            def read(self): return True,np.zeros((480,640,3),np.uint8)
+            def read(self):
+                frame=np.zeros((480,640,3),np.uint8)
+                frame[0,0,0]=123  # asymmetric marker: preview must not flip
+                return True,frame
             def release(self): self.released=True
         cam=Camera()
         keys=iter([32]+[0]*10+[32,0,ord("q")])
         calls={"destroy":False,"display":0}
-        def show(*args): calls["display"]+=1
+        def show(_window,frame):
+            self.assertEqual(frame[0,0,0],123)
+            self.assertEqual(frame[0,-1,0],0)
+            calls["display"]+=1
         def destroy(): calls["destroy"]=True
         cv=SimpleNamespace(
             VideoCapture=lambda _index:cam, CAP_PROP_FRAME_WIDTH=1,CAP_PROP_FRAME_HEIGHT=2,
             WINDOW_NORMAL=0,COLOR_BGR2RGB=0,WND_PROP_VISIBLE=0,error=Exception,
             namedWindow=lambda *args:None,resizeWindow=lambda *args:None,
             imshow=show,waitKey=lambda _ms:next(keys),getWindowProperty=lambda *args:1,
-            cvtColor=lambda frame,*args:frame.copy(),flip=lambda frame,*args:frame.copy(),
+            cvtColor=lambda frame,*args:frame.copy(),
             destroyAllWindows=destroy,
         )
         class Holistic:
