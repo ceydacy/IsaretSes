@@ -87,6 +87,17 @@ python -m unittest ai.scripts.test_live_inference ai.scripts.test_web_model_serv
 node --test tests/test_landmarks.cjs tests/test_recognition_lifecycle.cjs
 ```
 
+### Windows kapanış kaydı — 29.12.2026
+
+Ceyda Çay, V2 yerel web ekranının çalıştığını bildirdi ve ardından yukarıdaki iki otomatik test komutunun gerçek CMD çıktısını paylaştı:
+
+| Test grubu | Geçen / toplam | Başarısız | Atlanan | Test paketinin çalışma süresi |
+|---|---:|---:|---:|---:|
+| Python: canlı çıkarım, Flask web servisi, benchmark | 42/42 | 0 | 0 | 0,284 sn |
+| JavaScript: landmark ve kamera yaşam döngüsü | 14/14 | 0 | 0 | 229,0933 ms |
+
+Toplam 56/56 başarılıdır. Özellikle denetim ortamında eksik Flask/Flask-WTF nedeniyle atlanan dört ilgili test, Windows çıktısında başarıyla çalışmıştır. Kaynak kullanıcı tarafından bildirilen güncel ana dal denemesidir; terminal çıktısında commit SHA yer almadığından ayrıca sürüm kimliği teyit edilmemiştir. Bu süreler test paketinin çalışma süresidir, model tahmin gecikmesi değildir. Sentetik testler gerçek tüm işaretlerin doğruluğunu ölçmez. Yerel web demo çalışması bildirildi; sistematik işaret ve tam MySQL kabulü ayrı kalır.
+
 Tüm backend testleri yalnızca **ayrı, adı _test ile biten** veritabanında, mevcut test kayıtlarını silme etkisi bilerek:
 ```cmd
 python -m pytest tests -v
@@ -94,8 +105,8 @@ python -m pytest tests -v
 
 | Son kabul | Sorumlu | Durum |
 |---|---|---|
-| V2 --check, model bağlantısı, 2-3 desteklenen işaretle demo | Ceyda | Bekliyor (son sürüm) |
-| Aydınlık ortamda, doğrulanmış işaretlerle sistematik ölçüm; kapsam dışı hareket/boş kadraj | Ceyda | Bekliyor |
+| Güncel V2 yerel web demo ve iki otomatik test grubu | Ceyda | Çalıştığı bildirildi; 42/42 + 14/14 test başarılı |
+| Aydınlık ortamda, doğrulanmış işaretlerle sistematik ölçüm; kapsam dışı hareket/boş kadraj | Ceyda | Bekliyor; ders demosu bu ölçümün yerine geçmez |
 | Kamera başlat/durdur/yeniden başlat, metin ve ses, mobil/klavye | Sefa | Bekliyor (son sürüm) |
 | Tam Flask/MySQL; kayıt/giriş, yetki, sözlük, eğitim/test, geri bildirim, admin | Ali Sadi | Bekliyor (son sürüm) |
 | Veri kalıcılığı/kişisel bilgi kontrolü ve bağımlılık sınırları | Ekip | Bekliyor |
