@@ -51,6 +51,8 @@ class CodespacesDemoTests(TestCase):
                 return 403, "", b""
             if auth != "demo:test-only":
                 return 401, "Basic realm=test", b""
+            if host not in {cfg["ALLOWED_HOSTS"], "localhost:8000"}:
+                return 400, "", b""
             payload = {"/api/health": b'{"data":{"application":"ok","database":"ok"}}',
                        "/api/model/status": b'{"data":{"ready":true,"classes":15}}',
                        "/manifest.webmanifest": '{"short_name":"İşaretSes"}'.encode()}
