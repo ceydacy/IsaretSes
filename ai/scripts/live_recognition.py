@@ -186,7 +186,7 @@ def run_camera(engine: RecognitionEngine, camera=0, complexity=1, report_path=No
             raise RuntimeError("Kamera açılamadı. İzinleri veya --camera 1 seçeneğini kontrol edin.")
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-        # Yalnız kamera önizlemesi çevrilir. Eğitime uygun noktalar orijinal RGB kareden alınır.
+        # Kamera önizlemesi ve eğitime uygun koordinatlar orijinal yönde kalır.
         with mp.solutions.holistic.Holistic(
             static_image_mode=False, model_complexity=complexity,
             smooth_landmarks=True, refine_face_landmarks=False, enable_segmentation=False,
@@ -217,8 +217,7 @@ def run_camera(engine: RecognitionEngine, camera=0, complexity=1, report_path=No
                         status = "Süre doldu; kısa bir işaretle tekrar başlayın."
                         print(status)
                 _draw_landmarks(raw, results, mp)
-                mirrored = cv2.flip(raw, 1)
-                cv2.imshow(WINDOW, render(mirrored.copy(), tracked))
+                cv2.imshow(WINDOW, render(raw.copy(), tracked))
                 key = cv2.waitKey(1) & 0xFF
                 frame_times.append(perf_counter()-t0)
                 if key in (ord("q"), ord("Q"), 27):
@@ -253,7 +252,7 @@ def run_camera(engine: RecognitionEngine, camera=0, complexity=1, report_path=No
                 last = engine.predict(p, c)
                 del p, c
                 # Sonucu aynı kamera karesinde sun; yeni MediaPipe karesini bekleme.
-                cv2.imshow(WINDOW, render(mirrored.copy(), tracked))
+                cv2.imshow(WINDOW, render(raw.copy(), tracked))
                 # OpenCV GUI olaylarını işle. Fiziksel ekran tepki süresi ölçülmez.
                 ignored_key = cv2.waitKey(1) & 0xFF
                 last_submit = (perf_counter()-finish_at)*1000
