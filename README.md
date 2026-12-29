@@ -39,7 +39,7 @@ Teslim kapsamı 15 izole TİD işaretini destekleyen **AUTSL V2 (CNN + BiLSTM)**
 | Macro F1 | 0,8896 |
 | Sentetik girdilerle ortalama yerel test API süresi (graph) | 20,58 ms |
 
-Sonuçlar [V2 değerlendirmesinden](ai/results/improved_2026-12-25/metrics.json) ve [performans kaydından](ai/results/performance_2026-12-25/README.md) alınmıştır; canlı kamera doğruluğu ve uçtan uca gecikme değildir. Sözlük, eğitim ve etkinlikler için başlangıç verileri demo/taslak niteliğindedir. Son cihaz ve tam sistem kabulü ayrıca yapılır.
+Sonuçlar [V2 değerlendirmesinden](ai/results/improved_2026-12-25/metrics.json) ve [performans kaydından](ai/results/performance_2026-12-25/README.md) alınmıştır; canlı kamera doğruluğu ve uçtan uca gecikme değildir. Sözlük, eğitim ve etkinlikler için başlangıç verileri demo/taslak niteliğindedir. 29.12.2026 tarihinde ekip Faz 6 teknik sistem kabulünü tamamladığını bildirdi; cihaz bazlı ayrıntılı ölçüm, sistematik saha doğruluğu ve gönüllü memnuniyeti sonucu ayrıca paylaşılmamıştır.
 
 **[V2 teslim / kurulum / son kabul kılavuzu](docs/teslim_v2.md)**
 
