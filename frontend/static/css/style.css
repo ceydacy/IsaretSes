@@ -75,6 +75,17 @@ body {
     box-shadow: var(--is-shadow);
 }
 
+/* Canlı önizleme: kamera yönü korunur; isteğe bağlı çevrim yalnız ekrandadır. */
+#cameraVideo,
+#landmarkCanvas {
+    transform: none;
+}
+
+#cameraVideo.is-preview-flipped,
+#landmarkCanvas.is-preview-flipped {
+    transform: scaleX(-1);
+}
+
 /* Footer */
 .is-footer {
     background-color: var(--is-navy);
