@@ -3,6 +3,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const {show, alertBox} = window.Dom;
     const $ = id => document.getElementById(id);
     const video = $("cameraVideo"), canvas = $("landmarkCanvas");
+    const flipPreview = $("flipPreviewSwitch");
+    // CSS affects only visible elements, never the separate raw detector input.
+    if (flipPreview) {
+        const syncPreview = () => {
+            video.classList.toggle("is-preview-flipped", flipPreview.checked);
+            canvas.classList.toggle("is-preview-flipped", flipPreview.checked);
+        };
+        flipPreview.checked = false;
+        flipPreview.addEventListener("change", syncPreview);
+        syncPreview();
+    }
     const start = $("startCameraBtn"), stop = $("stopCameraBtn"), button = $("captureBtn");
     const capture = new window.LandmarkService.CaptureBuffer();
     // Only static MediaPipe resources are downloaded. Frames are processed in the browser.
