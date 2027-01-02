@@ -26,7 +26,7 @@
                 <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
                 <strong>Pratik Hedefi:</strong> <span id="practiceTargetWord" data-model-label="{{ practice_label }}"></span> — Kamerayı açıp bu işareti yapın.
             </div>
-            <a href="{{ url_for('main.recognition') }}" class="btn btn-sm btn-outline-primary">Pratikten Çık</a>
+            <a href="{{ request.path }}" class="btn btn-sm btn-outline-primary">Pratikten Çık</a>
         </div>
         <div id="practiceSuccessBanner" class="alert alert-success d-none" role="status" aria-live="polite"></div>
 
