@@ -72,6 +72,16 @@ def login():
     return render_template("login.html")
 
 
+@main_bp.get("/forgot-password")
+def forgot_password():
+    return render_template("forgot_password.html")
+
+
+@main_bp.get("/reset-password")
+def reset_password():
+    return render_template("reset_password.html")
+
+
 @main_bp.get("/register")
 def register():
     if current_user.is_authenticated:

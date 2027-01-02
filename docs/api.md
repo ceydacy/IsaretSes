@@ -122,6 +122,24 @@ Giriş gerektirir. Gövde: `{ "current_password": "...", "new_password": "..." }
 
 **200** `data`: `{ "csrf_token": "..." }`. Diğer cihazlardaki oturumlar kapanır.
 
+## POST /api/auth/forgot-password
+
+Gövde: `{ "email": "..." }`. Hesap varsa 30 dakika geçerli, tek kullanımlık bağlantı gönderir.
+
+**200** Hesap olmasa veya pasif olsa da aynı yanıt verilir · **400** geçersiz e-posta ·
+**429** aynı adres için 15 dakikada 3'ten fazla istek · **503** `MAIL_UNAVAILABLE` (yalnızca yayında, e-posta ayarlı değilse)
+
+## POST /api/auth/reset-password
+
+Gövde: `{ "token": "...", "password": "...", "password_confirm": "..." }`. `token`, e-postadaki
+`/reset-password#token=...` bağlantısından gelir.
+
+**200** `data`: `{ "user": { ... }, "csrf_token": "..." }`. Kullanıcının oturumu açılır, diğer
+cihazlardaki oturumlar kapanır · **400** `INVALID_RESET_TOKEN` veya `VALIDATION_ERROR`
+
+E-posta ayarları `.env.example` içindeki `MAIL_*` ve `PUBLIC_URL` değişkenleridir. Geliştirme
+ortamında `MAIL_HOST` boşsa bağlantı terminale yazılır.
+
 ## Sözlük
 
 `/api/dictionary` adresi `/api/signs` ile aynı yanıtı verir.

@@ -26,6 +26,14 @@ def normalize_email(value):
     return value.strip().lower() if isinstance(value, str) else ""
 
 
+def validate_email(value):
+    """(temiz e-posta, hata) döndürür."""
+    email = normalize_email(value)
+    if len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
+        return email, "Geçerli bir e-posta adresi girin."
+    return email, None
+
+
 def validate_registration(data):
     """Temizlenmiş kayıt alanlarını döndürür.
 
@@ -37,9 +45,9 @@ def validate_registration(data):
     if name_error:
         errors["full_name"] = name_error
 
-    email = normalize_email(data.get("email"))
-    if len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
-        errors["email"] = "Geçerli bir e-posta adresi girin."
+    email, email_error = validate_email(data.get("email"))
+    if email_error:
+        errors["email"] = email_error
 
     password = data.get("password")
     password_error = validate_new_password(password)
