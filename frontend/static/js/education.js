@@ -10,12 +10,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         try {
             const { data } = await window.ApiClient.get(`/api/lessons/${id}`);
             const { lesson } = data;
+            const mediaNode = lesson.media_url && window.Dom.mediaPreview
+                ? window.Dom.mediaPreview(lesson.media_url, `${lesson.title} eğitim medyası`)
+                : null;
             detail.replaceChildren(
                 el("h2", { class: "h4 fw-bold", tabindex: "-1" }, lesson.title),
+                ...(mediaNode ? [mediaNode] : []),
                 el("p", { style: "white-space: pre-line;" }, lesson.content),
-                ...(lesson.media_url
-                    ? [el("p", {}, el("a", { href: lesson.media_url, target: "_blank", rel: "noopener" }, "Eğitim medyasını aç"))]
-                    : []),
                 el("a", { class: "btn btn-accent", href: `/quiz?lesson=${lesson.id}` }, "Mini teste geç"));
             show(detail, true);
             detail.querySelector("h2").focus();

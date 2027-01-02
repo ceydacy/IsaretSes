@@ -21,16 +21,24 @@
         <!-- Arama ve Kategori Filtreleri -->
         <div class="is-card p-3 p-md-4 mb-4">
             <div class="row g-3 align-items-end">
-                <div class="col-md-7">
+                <div class="col-md-5">
                     <label for="dictionarySearch" class="form-label fw-semibold small">Kelime Ara</label>
                     <input type="search" id="dictionarySearch" class="form-control"
                         placeholder="Örn: Merhaba, Teşekkür, Yardım...">
                 </div>
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <label for="dictionaryCategory" class="form-label fw-semibold small">Kategori</label>
                     <select id="dictionaryCategory" class="form-select">
                         <option value="all" selected>Tüm Kategoriler</option>
                     </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="dictionaryFavoritesOnly">
+                        <label class="form-check-label small fw-semibold" for="dictionaryFavoritesOnly">
+                            Sadece Favoriler (<span id="favoriteCount">0</span>)
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
@@ -54,12 +62,19 @@
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-secondary" id="closeDetailBtn">Kapat</button>
             </div>
+            <div id="detailMediaPreview"></div>
             <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-accent btn-sm" id="detailSpeakBtn">
                     <i class="bi bi-volume-up me-1" aria-hidden="true"></i>Türkçe Seslendir
                 </button>
-                <a id="detailMedia" class="btn btn-outline-secondary btn-sm d-none" target="_blank" rel="noopener">Görsel / Video</a>
-                <a href="{{ url_for('main.recognition') }}" class="btn btn-outline-secondary btn-sm">Canlı Tanımada Dene</a>
+                <button type="button" class="btn btn-outline-warning btn-sm" id="detailFavoriteBtn" aria-pressed="false">
+                    <i class="bi bi-star me-1" aria-hidden="true"></i>Favorilere Ekle
+                </button>
+                <a id="detailMedia" class="btn btn-outline-secondary btn-sm d-none" target="_blank" rel="noopener noreferrer">Görsel / Video</a>
+                <a id="detailTidLink" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Resmî TİD Sözlüğü'nde Gör
+                </a>
+                <a id="detailPracticeLink" href="{{ url_for('main.recognition') }}" class="btn btn-outline-secondary btn-sm">Canlı Tanımada Dene</a>
             </div>
         </div>
     </div>

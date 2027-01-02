@@ -20,6 +20,16 @@
             </div>
         </div>
 
+        <!-- Pratik Modu Bildirimi (?word=...) -->
+        <div id="practiceModeBanner" class="alert alert-info d-none d-flex flex-wrap justify-content-between align-items-center gap-2" role="status" aria-live="polite">
+            <div>
+                <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
+                <strong>Pratik Hedefi:</strong> <span id="practiceTargetWord"></span> — Kamerayı açıp bu işareti yapın.
+            </div>
+            <a href="{{ url_for('main.recognition') }}" class="btn btn-sm btn-outline-primary">Pratikten Çık</a>
+        </div>
+        <div id="practiceSuccessBanner" class="alert alert-success d-none" role="status" aria-live="polite"></div>
+
         <!-- Hata / Uyarı Alanı -->
         <div id="cameraErrorAlert" class="alert alert-danger d-none" role="alert" aria-live="assertive"></div>
         <div id="uncertainGestureAlert" class="alert alert-warning d-none" role="status" aria-live="polite">
