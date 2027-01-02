@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; https://cdn.jsdelivr.net &#39;unsafe-eval&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39; https://cdn.jsdelivr.net; font-src &#39;self&#39; https://cdn.jsdelivr.net; img-src &#39;self&#39; data: https:; media-src &#39;self&#39; blob: https:; connect-src &#39;self&#39; https://cdn.jsdelivr.net; worker-src &#39;self&#39; blob:; object-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;self&#39;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12384D">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="static/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <title>Ana Sayfa | Yapay Zekâ Destekli TİD Platformu</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"
+    integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/responsive.css">
+  <link rel="stylesheet" href="static/css/accessibility.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+  <a class="skip-link visually-hidden-focusable" href="#main-content">Ana içeriğe atla</a>
+
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark is-navbar sticky-top" aria-label="Ana navigasyon">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="index.html">
+          <span class="is-logo-mark" aria-hidden="true">İS</span>
+          <span>İşaretSes</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+          aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç veya kapat">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            
+            <li class="nav-item"><a class="nav-link active" href="index.html"
+                aria-current="page" >Ana Sayfa</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="recognition.html"
+                >Canlı Tanıma</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="dictionary.html"
+                >Sözlük</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="education.html"
+                >Eğitim</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="quiz.html"
+                >Mini Test</a></li>
+            
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="flex-grow-1" tabindex="-1">
+    
+<!-- Hero Bölümü -->
+<section class="py-5 bg-white border-bottom">
+  <div class="container py-3">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge text-bg-light border mb-3 px-3 py-2" style="color: var(--is-navy);">
+          Bartın Üniversitesi · Robotik ve Yapay Zekâ · Gönüllülük Çalışmaları
+        </span>
+        <h1 class="display-5 fw-bold mb-3" style="color: var(--is-navy);">
+          İşaretSes
+        </h1>
+        <p class="lead fw-semibold mb-2" style="color: var(--is-teal);">
+          Her işaret bir ses, her ses bir köprü.
+        </p>
+        <p class="text-secondary mb-4">
+          İşitme engelli bireyler ile işaret dili bilmeyen kişiler arasındaki iletişim engelini azaltmaya yönelik yapay zekâ destekli Türk İşaret Dili (TİD) tanıma ve öğrenme platformu. Sistem, desteklenen 15 temel TİD işaretini yazılı ve sesli olarak sunar.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="recognition.html" class="btn btn-accent btn-lg px-4">
+            <i class="bi bi-camera-video me-2" aria-hidden="true"></i>İşaret Tanımaya Başla
+          </a>
+          <a href="dictionary.html" class="btn btn-outline-secondary btn-lg px-4">
+            <i class="bi bi-book me-2" aria-hidden="true"></i>Türk İşaret Dili Sözlüğüne Git
+          </a>
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+          Not: Uygulama profesyonel işaret dili tercümanının yerine geçmez; sağlık ve acil durum kullanımı için uygun değildir.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="is-card p-4">
+          <h2 class="h5 fw-bold mb-3" style="color: var(--is-navy);">Gizlilik Odaklı Mimari</h2>
+          <ul class="list-unstyled mb-0 d-grid gap-3">
+            <li class="d-flex gap-3">
+              <i class="bi bi-shield-check fs-4" style="color: var(--is-teal);" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block">Ham Görüntü Kaydı Yok</strong>
+                <span class="small text-secondary">Normal kullanımda ham kamera görüntüleri saklanmaz veya sunucuya gönderilmez.</span>
+              </div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-volume-up fs-4" style="color: var(--is-teal);" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block">Yazılı ve Sesli Çıktı</strong>
+                <span class="small text-secondary">Tanınan kelimeler ekranda gösterilir ve destekleyen tarayıcılarda Türkçe seslendirilir.</span>
+              </div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="bi bi-phone fs-4" style="color: var(--is-teal);" aria-hidden="true"></i>
+              <div>
+                <strong class="d-block">Mobil ve Erişilebilir</strong>
+                <span class="small text-secondary">360 px ve üzeri ekranlar, klavye odağı ve WCAG 2.2 AA hedefleriyle tasarlanır.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sistem Nasıl Çalışır -->
+<section class="py-5" id="how-it-works">
+  <div class="container">
+    <h2 class="h3 fw-bold mb-4" style="color: var(--is-navy);">Sistem Nasıl Çalışır?</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <span class="badge mb-2" style="background-color: var(--is-navy);">1. Adım</span>
+          <h3 class="h5 fw-bold">Kamera ve Hareket Algılama</h3>
+          <p class="text-secondary mb-0">Kullanıcının izniyle tarayıcı kamerası açılır; el, parmak ve üst beden hareketleri izlenir.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <span class="badge mb-2" style="background-color: var(--is-navy);">2. Adım</span>
+          <h3 class="h5 fw-bold">Yapay Zekâ Sınıflandırma</h3>
+          <p class="text-secondary mb-0">Çıkarılan hareket koordinatları LSTM tabanlı modelle değerlendirilerek TİD kelimesi tahmin edilir.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <span class="badge mb-2" style="background-color: var(--is-navy);">3. Adım</span>
+          <h3 class="h5 fw-bold">Metin ve Türkçe Ses</h3>
+          <p class="text-secondary mb-0">Sonuç güven skoruyla birlikte ekranda sunulur; istenirse Türkçe seslendirme ile okunur.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Toplumsal Faydalar, Eğitim ve Gönüllülük -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="is-card p-4 h-100">
+          <h2 class="h5 fw-bold" style="color: var(--is-navy);">Toplumsal Faydalar</h2>
+          <p class="text-secondary">Günlük karşılaşmalarda temel iletişim kopukluklarını azaltmayı ve TİD farkındalığını artırmayı amaçlar.</p>
+          <a href="recognition.html#privacy" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+            Gizlilik ilkelerini incele →
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="is-card p-4 h-100">
+          <h2 class="h5 fw-bold" style="color: var(--is-navy);">Eğitim ve Mini Testler</h2>
+          <p class="text-secondary">Başlangıç seviyesi anlatımlar, kelime kartları ve etkileşimli testlerle TİD öğrenmeyi destekler.</p>
+          <a href="education.html" class="small fw-semibold text-decoration-none" style="color: var(--is-teal);">
+            Eğitim içeriklerine git →
+          </a>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+<!-- Ekip Üyeleri -->
+<section class="py-5" id="team">
+  <div class="container">
+    <h2 class="h3 fw-bold mb-2" style="color: var(--is-navy);">Ekip Üyeleri</h2>
+    <p class="text-secondary mb-4">Öğretim elemanı: <strong>Esin Oruç</strong> · Gönüllülük Çalışmaları dersi kapsamında geliştirilmektedir.</p>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <h3 class="h5 fw-bold mb-1">Ceyda Çay</h3>
+          <div class="small fw-semibold mb-2" style="color: var(--is-teal);">Yapay Zekâ Geliştiricisi</div>
+          <p class="text-secondary small mb-0">TİD veri seti, MediaPipe koordinat çıkarımı, TensorFlow/Keras LSTM modeli ve eğitim değerlendirmesi.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <h3 class="h5 fw-bold mb-1">Ali Sadi Akkuş</h3>
+          <div class="small fw-semibold mb-2" style="color: var(--is-teal);">Backend Geliştiricisi</div>
+          <p class="text-secondary small mb-0">Flask API, MySQL veritabanı şeması, kimlik doğrulama/yetkilendirme, güvenlik ve model entegrasyonu.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="is-card p-4 h-100">
+          <h3 class="h5 fw-bold mb-1">Sefa İçbudak</h3>
+          <div class="small fw-semibold mb-2" style="color: var(--is-teal);">Frontend Geliştiricisi</div>
+          <p class="text-secondary small mb-0">UI/UX tasarımı, responsive ekranlar, kamera ve Türkçe seslendirme entegrasyonu, erişilebilirlik ve API bağlantıları.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="is-footer py-4 mt-auto">
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-7">
+          <strong class="d-block">İşaretSes</strong>
+          <small class="text-muted-light d-block">Her işaret bir ses, her ses bir köprü. — Bartın Üniversitesi Gönüllülük Çalışmaları</small>
+          <small class="text-muted-light d-block">Akademik, ticari olmayan prototip. Model,
+            <a class="footer-link" href="https://arxiv.org/abs/2008.00932" target="_blank" rel="noopener noreferrer">AUTSL</a>
+            veri setiyle eğitilmiştir.</small>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <button type="button" class="btn btn-outline-light btn-sm me-3" id="pwaInstall" hidden>
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Uygulamayı Yükle
+          </button>
+          <a class="footer-link" href="recognition.html#privacy">Gizlilik</a>
+          <div class="mt-2" id="pwaInstallHint" hidden>
+            <small class="text-muted-light">Uygulama olarak eklemek için: Paylaş → Ana Ekrana Ekle</small></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="static/js/data.js" defer></script>
+  <script src="static/js/model.js" defer></script>
+  <script src="static/js/api.js" defer></script>
+  <script src="static/js/dom.js" defer></script>
+  <script src="static/js/pwa.js" defer></script>
+  
+</body>
+
+</html>

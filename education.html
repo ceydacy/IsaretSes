@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; https://cdn.jsdelivr.net &#39;unsafe-eval&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39; https://cdn.jsdelivr.net; font-src &#39;self&#39; https://cdn.jsdelivr.net; img-src &#39;self&#39; data: https:; media-src &#39;self&#39; blob: https:; connect-src &#39;self&#39; https://cdn.jsdelivr.net; worker-src &#39;self&#39; blob:; object-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;self&#39;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12384D">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="static/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <title>Eğitim İçerikleri | Yapay Zekâ Destekli TİD Platformu</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"
+    integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/responsive.css">
+  <link rel="stylesheet" href="static/css/accessibility.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+  <a class="skip-link visually-hidden-focusable" href="#main-content">Ana içeriğe atla</a>
+
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark is-navbar sticky-top" aria-label="Ana navigasyon">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="index.html">
+          <span class="is-logo-mark" aria-hidden="true">İS</span>
+          <span>İşaretSes</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+          aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç veya kapat">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            
+            <li class="nav-item"><a class="nav-link" href="index.html"
+                >Ana Sayfa</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="recognition.html"
+                >Canlı Tanıma</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="dictionary.html"
+                >Sözlük</a></li>
+            
+            <li class="nav-item"><a class="nav-link active" href="education.html"
+                aria-current="page" >Eğitim</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="quiz.html"
+                >Mini Test</a></li>
+            
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="flex-grow-1" tabindex="-1">
+    
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <h1 class="h2 fw-bold mb-1" style="color: var(--is-navy);">Eğitim İçerikleri</h1>
+        <p class="text-secondary mb-4">TİD hakkında hazırlanan dersleri inceleyin, ardından mini testle kendinizi deneyin.</p>
+        <div id="lessonStatus" class="alert alert-secondary" role="status">Yükleniyor...</div>
+        <div id="lessonDetail" class="is-card p-4 mb-4 d-none"></div>
+        <div id="lessonList" class="row g-4"></div>
+    </div>
+</section>
+
+  </main>
+
+  <footer class="is-footer py-4 mt-auto">
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-7">
+          <strong class="d-block">İşaretSes</strong>
+          <small class="text-muted-light d-block">Her işaret bir ses, her ses bir köprü. — Bartın Üniversitesi Gönüllülük Çalışmaları</small>
+          <small class="text-muted-light d-block">Akademik, ticari olmayan prototip. Model,
+            <a class="footer-link" href="https://arxiv.org/abs/2008.00932" target="_blank" rel="noopener noreferrer">AUTSL</a>
+            veri setiyle eğitilmiştir.</small>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <button type="button" class="btn btn-outline-light btn-sm me-3" id="pwaInstall" hidden>
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Uygulamayı Yükle
+          </button>
+          <a class="footer-link" href="recognition.html#privacy">Gizlilik</a>
+          <div class="mt-2" id="pwaInstallHint" hidden>
+            <small class="text-muted-light">Uygulama olarak eklemek için: Paylaş → Ana Ekrana Ekle</small></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="static/js/data.js" defer></script>
+  <script src="static/js/model.js" defer></script>
+  <script src="static/js/api.js" defer></script>
+  <script src="static/js/dom.js" defer></script>
+  <script src="static/js/pwa.js" defer></script>
+  
+<script src="static/js/education.js" defer></script>
+
+</body>
+
+</html>

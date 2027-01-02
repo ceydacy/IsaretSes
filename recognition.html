@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39; https://cdn.jsdelivr.net &#39;unsafe-eval&#39; blob:; style-src &#39;self&#39; &#39;unsafe-inline&#39; https://cdn.jsdelivr.net; font-src &#39;self&#39; https://cdn.jsdelivr.net; img-src &#39;self&#39; data: https:; media-src &#39;self&#39; blob: https:; connect-src &#39;self&#39; https://cdn.jsdelivr.net; worker-src &#39;self&#39; blob:; object-src &#39;none&#39;; base-uri &#39;none&#39;; form-action &#39;self&#39;">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#12384D">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="static/icons/favicon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <title>Canlı İşaret Tanıma | Yapay Zekâ Destekli TİD Platformu</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"
+    integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/responsive.css">
+  <link rel="stylesheet" href="static/css/accessibility.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+  <a class="skip-link visually-hidden-focusable" href="#main-content">Ana içeriğe atla</a>
+
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark is-navbar sticky-top" aria-label="Ana navigasyon">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="index.html">
+          <span class="is-logo-mark" aria-hidden="true">İS</span>
+          <span>İşaretSes</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+          aria-controls="mainNav" aria-expanded="false" aria-label="Menüyü aç veya kapat">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            
+            <li class="nav-item"><a class="nav-link" href="index.html"
+                >Ana Sayfa</a></li>
+            
+            <li class="nav-item"><a class="nav-link active" href="recognition.html"
+                aria-current="page" >Canlı Tanıma</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="dictionary.html"
+                >Sözlük</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="education.html"
+                >Eğitim</a></li>
+            
+            <li class="nav-item"><a class="nav-link" href="quiz.html"
+                >Mini Test</a></li>
+            
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="flex-grow-1" tabindex="-1">
+    
+<section class="py-4 py-lg-5">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <span class="badge text-bg-warning mb-2" id="demoDataBadge">Model denetleniyor</span>
+                <h1 class="h2 fw-bold mb-1" style="color: var(--is-navy);">Canlı İşaret Tanıma</h1>
+                <p class="text-secondary mb-0">
+                    Kamera üzerinden el, parmak ve üst beden hareketlerinizi algılayıp desteklenen 15 TİD işaretinden birini yazılı ve
+                    sesli sunar.
+                </p>
+            </div>
+            <div class="text-lg-end small text-secondary">
+                <div>İzin Durumu: <strong id="cameraPermissionStatus" class="text-dark">Bekleniyor</strong></div>
+                <div>Model Bağlantısı: <strong id="modelConnectionStatus" class="text-dark">Denetleniyor</strong></div>
+            </div>
+        </div>
+
+        <!-- Pratik Modu Bildirimi (?word=...) -->
+        <div id="practiceModeBanner" class="alert alert-info d-none d-flex flex-wrap justify-content-between align-items-center gap-2" role="status" aria-live="polite">
+            <div>
+                <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
+                <strong>Pratik Hedefi:</strong> <span id="practiceTargetWord" data-model-label=""></span> — Kamerayı açıp bu işareti yapın.
+            </div>
+            <a href="recognition.html" class="btn btn-sm btn-outline-primary">Pratikten Çık</a>
+        </div>
+        <div id="practiceSuccessBanner" class="alert alert-success d-none" role="status" aria-live="polite"></div>
+
+        <!-- Hata / Uyarı Alanı -->
+        <div id="cameraErrorAlert" class="alert alert-danger d-none" role="alert" aria-live="assertive"></div>
+        <div id="uncertainGestureAlert" class="alert alert-warning d-none" role="status" aria-live="polite">
+            Hareket net algılanamadı veya tanınmayan bir işaret yapıldı. Ellerinizi kameranın kadrajına ortalayın.
+        </div>
+
+        <div class="row g-4">
+            <!-- Sol Kolon: Kamera ve Kontroller -->
+            <div class="col-lg-7">
+                <div class="is-card p-3 p-md-4">
+                    <div class="ratio ratio-16x9 rounded-3 overflow-hidden bg-dark position-relative mb-3"
+                        style="border: 2px solid var(--is-navy);">
+                        <video id="cameraVideo" class="w-100 h-100 object-fit-contain" autoplay playsinline muted
+                            aria-label="Canlı kamera görüntüsü"></video>
+                        <canvas id="landmarkCanvas" class="position-absolute top-0 start-0 w-100 h-100 pe-none object-fit-contain"
+                            aria-hidden="true"></canvas>
+                        <div id="cameraPlaceholder"
+                            class="d-flex flex-column justify-content-center align-items-center text-white p-4 text-center">
+                            <i class="bi bi-camera-video-off fs-1 mb-2 text-info" aria-hidden="true"></i>
+                            <p class="fw-semibold mb-1">Kamera şu anda kapalı</p>
+                            <small class="text-light opacity-75">Başlamak için "Kamerayı Başlat" butonuna basın.</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <button type="button" id="startCameraBtn" class="btn btn-accent">
+                            <i class="bi bi-play-fill me-1" aria-hidden="true"></i>Kamerayı Başlat
+                        </button>
+                        <button type="button" id="stopCameraBtn" class="btn btn-outline-danger" disabled>
+                            <i class="bi bi-stop-fill me-1" aria-hidden="true"></i>Kamerayı Durdur
+                        </button>
+                        <button type="button" id="captureBtn" class="btn btn-primary" disabled>İşareti Başlat</button>
+                        <button type="button" id="clearResultBtn" class="btn btn-outline-secondary ms-sm-auto">
+                            <i class="bi bi-eraser me-1" aria-hidden="true"></i>Sonucu Temizle
+                        </button>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="flipPreviewSwitch"
+                            checked aria-describedby="flipPreviewNote">
+                        <label class="form-check-label small" for="flipPreviewSwitch">Görüntüyü yatay çevir</label>
+                        <div id="flipPreviewNote" class="small text-secondary">Varsayılan görünüm aynalıdır. Yalnız önizlemeyi değiştirir; model girdisi değişmez.</div>
+                    </div>
+
+                    <div
+                        class="d-flex flex-wrap justify-content-between align-items-center gap-2 small text-secondary border-top pt-3">
+                        <div>Algılama Durumu: <strong id="detectionStatus" class="text-dark">Hazır</strong></div>
+                        <div>Yakalanan kare: <strong id="frameCount">0</strong></div>
+                    </div>
+                </div>
+
+                <!-- Cümle / Konuşma Çubuğu -->
+                <section class="is-card p-3 p-md-4 mt-4" aria-labelledby="sentenceHeading">
+                    <h2 class="h5 fw-bold mb-1" id="sentenceHeading" style="color: var(--is-navy);">Cümle Çubuğu</h2>
+                    <p class="small text-secondary mb-3">Tanınan kelimeler sırayla eklenir; ek veya dilbilgisi düzeltmesi yapılmaz. Cümle kaydedilmez.</p>
+                    <p id="sentenceText" class="fs-4 fw-semibold text-break rounded-3 p-3 mb-3 text-secondary" tabindex="-1"
+                        style="background-color: var(--is-bg);">Henüz kelime yok.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="speakSentenceBtn" class="btn btn-accent" disabled>
+                            <i class="bi bi-volume-up-fill me-1" aria-hidden="true"></i>Cümleyi Seslendir
+                        </button>
+                        <button type="button" id="copySentenceBtn" class="btn btn-outline-primary" disabled>
+                            <i class="bi bi-clipboard me-1" aria-hidden="true"></i>Kopyala
+                        </button>
+                        <button type="button" id="undoWordBtn" class="btn btn-outline-secondary" disabled>
+                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Son Kelimeyi Sil
+                        </button>
+                        <button type="button" id="clearSentenceBtn" class="btn btn-outline-danger" disabled>
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Cümleyi Temizle
+                        </button>
+                    </div>
+                    <div id="sentenceStatus" class="small text-secondary mt-2" role="status"></div>
+                </section>
+            </div>
+
+            <!-- Sağ Kolon: Tahmin Çıktısı ve Seslendirme -->
+            <div class="col-lg-5">
+                <div class="is-card p-4 mb-4">
+                    <h2 class="h5 fw-bold mb-3" style="color: var(--is-navy);">Tahmin Sonucu</h2>
+
+                    <div class="p-4 rounded-3 text-center mb-3" style="background-color: var(--is-bg);"
+                        aria-live="polite" aria-atomic="true">
+                        <div class="small text-secondary mb-1">Tanınan Kelime</div>
+                        <div id="predictedWord" class="display-6 fw-bold" style="color: var(--is-navy);">—</div>
+                        <div class="small mt-2">
+                            Güven Skoru: <strong id="confidenceScore">—</strong><br>
+                            İstek-sonuç süresi: <strong id="predictionTime">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="button" id="speakResultBtn" class="btn btn-primary"
+                            style="background-color: var(--is-navy); border-color: var(--is-navy);" disabled>
+                            <i class="bi bi-volume-up-fill me-1" aria-hidden="true"></i>Türkçe Seslendir
+                        </button>
+                    </div>
+
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="autoSpeakSwitch">
+                        <label class="form-check-label small" for="autoSpeakSwitch">
+                            Otomatik seslendirme (destekleyen tarayıcılarda)
+                        </label>
+                    </div>
+                    <div id="speechFallbackNote" class="small text-secondary mt-2 d-none">
+                        Bu cihazda Türkçe seslendirme bulunamadı; yazılı çıktı korunur.
+                    </div>
+                </div>
+
+                <div class="is-card p-4">
+                    <h2 class="h6 fw-bold mb-2" style="color: var(--is-navy);">Kullanım Talimatları</h2>
+                    <ol class="small text-secondary ps-3 mb-3 d-grid gap-1">
+                        <li>İyi aydınlatılmış bir ortamda kamerayı başlatın.</li>
+                        <li>Kameradan 1,5-2 metre uzakta durun; başınızdan belinize kadar görünün, elleriniz aşağıdayken de kadrajda kalsın.</li>
+                        <li>Model ve kamera hazır olduğunda İşareti Başlat düğmesine basın. Elleriniz aşağıdayken başlayın, tek bir işaret yapıp ellerinizi indirin; sonuç kendiliğinden gelir. İsterseniz İşareti Bitir düğmesine de basabilirsiniz.</li>
+                        <li>Sonucu okuyun veya seslendirin. Düşük güvenli tahminlerde kelime gösterilmez.</li>
+                    </ol>
+
+                    <h3 class="h6 fw-bold mb-2">Desteklenen işaretler</h3>
+                    <p class="small text-secondary">Selam, Hoşça kal, Teşekkür, Özür dilemek, Evet, Hayır, Tamam, Yardım, Nasıl, Nerede, Ben, Sen, Yemek, İçmek, Tuvalet.</p>
+                    <h3 class="h6 fw-bold mb-1" id="privacy" style="color: var(--is-navy);">Gizlilik Bilgilendirmesi
+                    </h3>
+                    <p class="small text-secondary mb-0">
+                        Normal kullanımda ham kamera görüntüleri kaydedilmez veya sunucuya gönderilmez. Tanıma tamamen cihazınızda yapılır; vücut ve el koordinatları da cihazınızdan çıkmaz. MediaPipe çalışma dosyaları CDN üzerinden indirilir. Bu prototip sağlık/acil durum ve profesyonel tercüman yerine kullanım için uygun değildir.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+  </main>
+
+  <footer class="is-footer py-4 mt-auto">
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-7">
+          <strong class="d-block">İşaretSes</strong>
+          <small class="text-muted-light d-block">Her işaret bir ses, her ses bir köprü. — Bartın Üniversitesi Gönüllülük Çalışmaları</small>
+          <small class="text-muted-light d-block">Akademik, ticari olmayan prototip. Model,
+            <a class="footer-link" href="https://arxiv.org/abs/2008.00932" target="_blank" rel="noopener noreferrer">AUTSL</a>
+            veri setiyle eğitilmiştir.</small>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <button type="button" class="btn btn-outline-light btn-sm me-3" id="pwaInstall" hidden>
+            <i class="bi bi-download me-1" aria-hidden="true"></i>Uygulamayı Yükle
+          </button>
+          <a class="footer-link" href="recognition.html#privacy">Gizlilik</a>
+          <div class="mt-2" id="pwaInstallHint" hidden>
+            <small class="text-muted-light">Uygulama olarak eklemek için: Paylaş → Ana Ekrana Ekle</small></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="static/js/data.js" defer></script>
+  <script src="static/js/model.js" defer></script>
+  <script src="static/js/api.js" defer></script>
+  <script src="static/js/dom.js" defer></script>
+  <script src="static/js/pwa.js" defer></script>
+  
+<script src="static/js/camera.js" defer></script>
+<script src="static/js/speech.js" defer></script>
+<script src="static/js/landmarks.js" defer></script>
+<script src="static/js/sentence.js" defer></script>
+<script src="static/js/recognition.js" defer></script>
+
+</body>
+
+</html>
