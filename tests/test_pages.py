@@ -95,3 +95,12 @@ def test_practice_mode_opens_without_database(guest, monkeypatch):
     response = guest.get("/recognition?word=Evet")
     assert response.status_code == 200
     assert 'data-model-label=""' in response.text
+
+
+@pytest.mark.parametrize("path", ["/", "/recognition"])
+def test_recognition_page_works_in_the_local_demo(path):
+    """MySQL'siz demo aynı şablonu kullanır ama main blueprint'i içermez."""
+    from ai.scripts.web_demo import create_demo
+    response = create_demo().test_client().get(f"{path}?word=Evet")
+    assert response.status_code == 200
+    assert f'<a href="{path}" class="btn btn-sm btn-outline-primary">' in response.text
