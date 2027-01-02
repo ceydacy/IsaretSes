@@ -83,20 +83,20 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
     return {$, click, frame, detectors, posts, wait(ms) {clock += ms;}, get active() {return active;}, get stops() {return stops;}};
 }
 
-test("preview defaults to unmirrored and flipping affects both visible layers only", async () => {
+test("preview defaults to mirrored and flipping affects both visible layers only", async () => {
     const a = setup();
     const toggle = a.$("flipPreviewSwitch");
     const video = a.$("cameraVideo"), canvas = a.$("landmarkCanvas");
-    assert.equal(toggle.checked, false);
-    for (const el of [video, canvas]) assert.equal(el.classList.contains("is-preview-flipped"), false);
-    await a.click("startCameraBtn");
-    toggle.checked = true;
-    toggle.handlers.change();
+    assert.equal(toggle.checked, true);
     for (const el of [video, canvas]) assert.equal(el.classList.contains("is-preview-flipped"), true);
-    await a.frame(); // detector input is still unmirrored
+    await a.click("startCameraBtn");
     toggle.checked = false;
     toggle.handlers.change();
     for (const el of [video, canvas]) assert.equal(el.classList.contains("is-preview-flipped"), false);
+    await a.frame(); // detector input is still unmirrored
+    toggle.checked = true;
+    toggle.handlers.change();
+    for (const el of [video, canvas]) assert.equal(el.classList.contains("is-preview-flipped"), true);
     await a.click("stopCameraBtn");
 });
 

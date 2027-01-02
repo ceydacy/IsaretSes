@@ -41,6 +41,12 @@
                     el("div", { class: "d-flex justify-content-between align-items-start gap-2 mb-2" },
                         el("h2", { class: "h5 mb-0" }, sign.word),
                         el("span", { class: "badge text-bg-light border" }, categoryLabel(sign.category))),
+                    el("div", { class: "mb-2" },
+                        el("span", {
+                            class: sign.is_recognizable
+                                ? "badge text-bg-success"
+                                : "badge text-bg-light border text-secondary"
+                        }, sign.is_recognizable ? "Modelde tanınıyor" : "Yalnızca sözlükte")),
                     el("p", { class: "text-secondary small" }, sign.description),
                     el("div", { class: "mt-auto d-flex gap-2" },
                         el("button", {
