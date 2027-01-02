@@ -108,9 +108,8 @@
                 detailTidLink.href = tidDictionaryUrl(sign.word);
             }
             if (detailPracticeLink) {
-                const target = sign.model_label || sign.word;
                 detailPracticeLink.href = sign.is_recognizable
-                    ? `/recognition?word=${encodeURIComponent(target)}`
+                    ? `/recognition?word=${encodeURIComponent(sign.word)}`
                     : "/recognition";
                 detailPracticeLink.textContent = sign.is_recognizable
                     ? "Kamerada Dene (Pratik)"
@@ -162,7 +161,7 @@
                         }, "Seslendir"),
                         ...(sign.is_recognizable
                             ? [el("a", {
-                                href: `/recognition?word=${encodeURIComponent(sign.model_label || sign.word)}`,
+                                href: `/recognition?word=${encodeURIComponent(sign.word)}`,
                                 class: "btn btn-sm btn-outline-primary",
                                 "aria-label": `${sign.word}: kamerada pratik yap`
                             }, "Dene")]

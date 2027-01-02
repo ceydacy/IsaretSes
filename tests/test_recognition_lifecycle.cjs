@@ -9,7 +9,7 @@ const never = () => new Promise(() => {});
 const context2d = {
     drawImage() {}, clearRect() {}, beginPath() {}, arc() {}, fill() {}
 };
-function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = false, startFails = false, modelData = {ready: true}} = {}) {
+function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = false, startFails = false, modelData = {ready: true}, search = "", modelLabel = ""} = {}) {
     const els = new Map(), queue = new Map(), detectors = [], posts = [];
     let clock = 0, frameTime = 0;
     let active = false, next = 0, stops = 0, attempts = 0;
@@ -23,6 +23,7 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
             getContext() { return context2d; }};
     }
     function $(id) { if (!els.has(id)) els.set(id, element()); return els.get(id); }
+    $("practiceTargetWord").dataset = {modelLabel};
     class Holistic {
         constructor() { detectors.push(this); }
         setOptions() {}
@@ -41,7 +42,7 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
     }
     const window = {
         Dom: {show() {}, alertBox(el, msg) {el.textContent = msg;}},
-        LandmarkService, Holistic,
+        LandmarkService, Holistic, location: {search},
         CameraService: {
             async start() {
                 attempts++;
@@ -62,7 +63,7 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
         addEventListener(type, cb) { if (type === "DOMContentLoaded") cb(); }
     };
     vm.runInNewContext(script, {
-        document, window, AbortController, performance: {now: () => clock},
+        document, window, AbortController, URLSearchParams, performance: {now: () => clock},
         requestAnimationFrame(fn) { const id = ++next; queue.set(id, fn); return id; },
         cancelAnimationFrame(id) { queue.delete(id); },
         setTimeout(fn, ms) {return setTimeout(fn, ms <= 1500 ? 5 : ms);},
@@ -193,4 +194,32 @@ test("missing shoulders are reported before capture", async () => {
     await a.frame();
     assert.match(a.$("detectionStatus").textContent, /Omuzlarınız görünmüyor/);
     await a.click("stopCameraBtn");
+});
+
+test("practice mode accepts the model label of the dictionary word", async () => {
+    const practise = async (word, modelLabel, predicted) => {
+        let hand = true;
+        const a = setup({
+            search: "?word=" + encodeURIComponent(word), modelLabel,
+            result: () => ({poseLandmarks: points(33), rightHandLandmarks: hand ? points(21) : undefined}),
+            answer: {status: "accepted", word: predicted, confidence: 0.9}
+        });
+        await new Promise(resolve => setImmediate(resolve));
+        const run = async n => { for (let i = 0; i < n; i++) { a.wait(33); await a.frame(); } };
+        await a.click("startCameraBtn");
+        await run(1);
+        await a.click("captureBtn");
+        await run(40);
+        hand = false;
+        await run(30);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(a.$("predictedWord").textContent, predicted);
+        const message = a.$("practiceSuccessBanner").textContent;
+        await a.click("stopCameraBtn");
+        return message;
+    };
+    assert.match(await practise("Teşekkürler", "Teşekkür", "Teşekkür"), /Tebrikler! "Teşekkürler"/);
+    assert.match(await practise("İçmek", "İçmek", "İçmek"), /Tebrikler!/);
+    assert.equal(await practise("Teşekkürler", "Teşekkür", "Evet"), "");
+    assert.equal(await practise("Teşekkürler", "", "Evet"), "");
 });
