@@ -1,10 +1,11 @@
 """Sayfalar ve sistem durumu."""
-from flask import Blueprint, abort, current_app, redirect, render_template, url_for
+from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from flask_login import current_user
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.extensions import db
+from backend.models import Sign
 from backend.utils.responses import error_response, success_response
 
 main_bp = Blueprint("main", __name__)
@@ -15,9 +16,28 @@ def index():
     return render_template("index.html")
 
 
+def _practice_label(word):
+    """Sözlük kelimesinin modeldeki karşılığı (ör. Teşekkürler -> Teşekkür)."""
+    if not word:
+        return ""
+    try:
+        label = db.session.scalar(
+            db.select(Sign.model_label).filter_by(
+                word=word, is_active=True, is_recognizable=True
+            )
+        )
+    except (SQLAlchemyError, RuntimeError) as error:
+        # Canlı tanıma sayfası veritabanı olmadan da açılabilmelidir.
+        db.session.rollback()
+        current_app.logger.error("Pratik etiketi: %s", type(error).__name__)
+        return ""
+    return label or ""
+
+
 @main_bp.get("/recognition")
 def recognition():
-    return render_template("recognition.html")
+    word = request.args.get("word", "").strip()
+    return render_template("recognition.html", practice_label=_practice_label(word))
 
 
 @main_bp.get("/dictionary")

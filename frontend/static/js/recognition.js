@@ -25,6 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
         show(practiceBanner, true);
     }
     const normalizeWord = (w) => String(w || "").trim().toLocaleLowerCase("tr-TR");
+    // The model label can differ from the dictionary word (Teşekkürler -> Teşekkür).
+    const practiceWords = [practiceTarget, practiceTargetEl?.dataset?.modelLabel].map(normalizeWord).filter(Boolean);
     const capture = new window.LandmarkService.CaptureBuffer();
     // Only static MediaPipe resources are downloaded. Frames are processed in the browser.
     const cdn = "https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/";
@@ -345,7 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 $("speakResultBtn").disabled = false;
                 status("Tahmin tamamlandı");
                 if (practiceTarget && practiceSuccessEl) {
-                    const matched = normalizeWord(accepted) === normalizeWord(practiceTarget);
+                    const matched = practiceWords.includes(normalizeWord(accepted));
                     if (matched) {
                         alertBox(practiceSuccessEl, `Tebrikler! "${practiceTarget}" işaretini doğru yaptınız.`, "success");
                     } else {

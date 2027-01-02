@@ -57,3 +57,41 @@ def test_missing_page_is_html(guest):
     response = guest.get("/yok")
     assert response.status_code == 404
     assert "Sayfa bulunamadı." in response.text and response.mimetype == "text/html"
+
+
+@pytest.mark.parametrize(("word", "label"), [
+    ("Teşekkürler", "Teşekkür"),
+    ("Merhaba", ""),  # yalnızca sözlükte
+    ("Gizli", ""),  # yayında değil
+    ("yok", ""),
+    ("", ""),
+])
+def test_practice_mode_knows_the_model_label(guest, clean_app, word, label):
+    from backend.extensions import db
+    from backend.models import Sign
+    with clean_app.app_context():
+        db.session.add_all([
+            Sign(word="Teşekkürler", category="nezaket", model_label="Teşekkür",
+                 is_recognizable=True),
+            Sign(word="Merhaba", category="selamlasma"),
+            Sign(word="Gizli", category="taslak", model_label="Gizli",
+                 is_recognizable=True, is_active=False),
+        ])
+        db.session.commit()
+    response = guest.get("/recognition", query_string={"word": word})
+    assert response.status_code == 200
+    assert f'data-model-label="{label}"' in response.text
+
+
+def test_practice_mode_opens_without_database(guest, monkeypatch):
+    from sqlalchemy.exc import OperationalError
+
+    from backend.extensions import db
+
+    def unavailable(*args, **kwargs):
+        raise OperationalError("SELECT", {}, Exception("kapalı"))
+
+    monkeypatch.setattr(db.session, "scalar", unavailable)
+    response = guest.get("/recognition?word=Evet")
+    assert response.status_code == 200
+    assert 'data-model-label=""' in response.text
