@@ -15,6 +15,16 @@ document.addEventListener("DOMContentLoaded", () => {
         syncPreview();
     }
     const start = $("startCameraBtn"), stop = $("stopCameraBtn"), button = $("captureBtn");
+    const practiceBanner = $("practiceModeBanner");
+    const practiceTargetEl = $("practiceTargetWord");
+    const practiceSuccessEl = $("practiceSuccessBanner");
+    const params = typeof window.location !== "undefined" ? new URLSearchParams(window.location.search || "") : null;
+    const practiceTarget = params ? (params.get("word") || "").trim() : "";
+    if (practiceTarget && practiceBanner && practiceTargetEl) {
+        practiceTargetEl.textContent = practiceTarget;
+        show(practiceBanner, true);
+    }
+    const normalizeWord = (w) => String(w || "").trim().toLocaleLowerCase("tr-TR");
     const capture = new window.LandmarkService.CaptureBuffer();
     // Only static MediaPipe resources are downloaded. Frames are processed in the browser.
     const cdn = "https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/";
@@ -334,6 +344,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 $("predictedWord").textContent = accepted;
                 $("speakResultBtn").disabled = false;
                 status("Tahmin tamamlandı");
+                if (practiceTarget && practiceSuccessEl) {
+                    const matched = normalizeWord(accepted) === normalizeWord(practiceTarget);
+                    if (matched) {
+                        alertBox(practiceSuccessEl, `Tebrikler! "${practiceTarget}" işaretini doğru yaptınız.`, "success");
+                    } else {
+                        alertBox(practiceSuccessEl, "", "success");
+                    }
+                }
                 if ($("autoSpeakSwitch").checked) speak();
             } else {
                 warn(explain(data));
