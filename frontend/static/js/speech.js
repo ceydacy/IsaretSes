@@ -26,7 +26,9 @@ const SpeechService = (() => {
             utterance.voice = trVoice;
         }
 
-        utterance.onerror = () => {
+        utterance.onerror = (event) => {
+            // Yeni bir seslendirmenin eskisini kesmesi hata değildir.
+            if (["interrupted", "canceled"].includes(event?.error)) return;
             if (typeof onFallback === "function") onFallback();
         };
 

@@ -42,6 +42,7 @@ frontend/
         ├── camera.js      # getUserMedia kamera yönetimi
         ├── speech.js      # Türkçe Web Speech seslendirme
         ├── landmarks.js   # İşaret yakalama ve koordinat yardımcıları
+        ├── sentence.js    # Tanınan kelimelerden cümle çubuğu (seslendir, kopyala, geri al)
         ├── recognition.js # Canlı tanıma, güven eşiği, otomatik seslendirme
         ├── dictionary.js  # Sözlük arama, filtreleme ve sayfalama
         ├── education.js   # Eğitim kartları ve detay görünümü

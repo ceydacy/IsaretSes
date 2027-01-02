@@ -344,6 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.status === "accepted" && typeof data.word === "string" && data.word) {
                 accepted = data.word;
                 $("predictedWord").textContent = accepted;
+                window.SentenceBar?.add(accepted);
                 $("speakResultBtn").disabled = false;
                 status("Tahmin tamamlandı");
                 if (practiceTarget && practiceSuccessEl) {
