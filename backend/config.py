@@ -1,5 +1,6 @@
 """Merkezi yapılandırma. Gizli değerler yalnızca ortam değişkenlerinden okunur."""
 import os
+import re
 from datetime import timedelta
 from pathlib import Path
 
@@ -37,6 +38,35 @@ def _database_url(database):
         database=database,
         query={"charset": "utf8mb4"},
     )
+
+
+def _mail_settings():
+    """SMTP ayarları; MAIL_HOST boşsa None (e-posta gönderilmez)."""
+    host = os.getenv("MAIL_HOST", "").strip()
+    if not host:
+        return None
+    port = os.getenv("MAIL_PORT", "").strip() or "587"
+    if not port.isdigit():
+        raise ConfigError("MAIL_PORT bir sayı olmalıdır.")
+    username = _required("MAIL_USERNAME")
+    return {
+        "host": host,
+        "port": int(port),
+        "username": username,
+        "password": _required("MAIL_PASSWORD"),
+        "sender": os.getenv("MAIL_FROM", "").strip() or username,
+    }
+
+
+def _public_url(required):
+    """E-postadaki bağlantıların başı. İstekteki Host başlığına güvenilmez:
+    saldırgan onu değiştirip kurbana kendi sitesine giden bağlantı yollatabilir."""
+    if not required:
+        return None
+    url = _required("PUBLIC_URL").rstrip("/")
+    if not re.fullmatch(r"https?://[^\s/?#@]+", url):
+        raise ConfigError("PUBLIC_URL https://ornek.com biçiminde olmalıdır.")
+    return url
 
 
 def get_config(name=None):
@@ -77,12 +107,17 @@ def get_config(name=None):
             raise ConfigError("TEST_DB_NAME '_test' ile bitmelidir.")
         config.update(
             TESTING=True,
+            MAIL=None,  # testler asla gerçek e-posta göndermez
+            PUBLIC_URL=None,
             SECRET_KEY="yalnizca-test-icin",
             WTF_CSRF_ENABLED=False,
             SQLALCHEMY_DATABASE_URI=_database_url(database),
         )
     else:
+        mail = _mail_settings()
         config.update(
+            MAIL=mail,
+            PUBLIC_URL=_public_url(required=bool(mail)),
             SECRET_KEY=_required("SECRET_KEY"),
             SQLALCHEMY_DATABASE_URI=_database_url(
                 os.getenv("DB_NAME", "isaretses_db")

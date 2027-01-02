@@ -12,6 +12,8 @@ from backend.services.auth_service import (
     change_password,
     create_user,
     rename_user,
+    request_password_reset,
+    reset_password,
 )
 from backend.utils.responses import success_response
 from backend.utils.serializers import user_data
@@ -68,6 +70,31 @@ def login():
     # Oturum yenilendiği için eski CSRF token geçersizdir; yenisi gönderilir.
     return success_response(
         {"user": user_data(user), "csrf_token": generate_csrf()}, "Giriş başarılı."
+    )
+
+
+@auth_bp.post("/forgot-password")
+@limiter.limit("3 per 15 minutes", key_func=_login_key)
+@limiter.limit("20 per hour")
+def forgot_password():
+    request_password_reset(get_json_object().get("email"))
+    # Kayıtlı olmayan adres için de aynı yanıt verilir.
+    return success_response(
+        message="Bu adrese ait etkin bir hesap varsa parola yenileme bağlantısı "
+        "gönderildi. Gereksiz (spam) klasörünü de kontrol edin."
+    )
+
+
+@auth_bp.post("/reset-password")
+@limiter.limit("20 per hour")
+def reset_password_with_link():
+    user = reset_password(get_json_object())
+    # Oturum burada açılır; aksi hâlde parolasını unutup 5 kez yanlış deneyen kişi
+    # yeni parolasıyla da 15 dakika beklerdi.
+    _start_session(user)
+    return success_response(
+        {"user": user_data(user), "csrf_token": generate_csrf()},
+        "Parolanız yenilendi.",
     )
 
 

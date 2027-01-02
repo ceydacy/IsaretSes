@@ -61,7 +61,7 @@
                 const targetSelector = input.getAttribute("data-password-confirm");
                 const source = form.querySelector(targetSelector) || document.querySelector(targetSelector);
                 if (source && input.value !== source.value) {
-                    setFieldError(input, "Şifreler birbiriyle eşleşmiyor.");
+                    setFieldError(input, "Parolalar birbiriyle eşleşmiyor.");
                     valid = false;
                 }
             }
@@ -103,7 +103,7 @@
                     return;
                 }
 
-                const alertEl = document.querySelector("#loginFeedback, #registerFeedback");
+                const alertEl = document.querySelector("#loginFeedback, #registerFeedback, [data-form-feedback]");
                 const button = form.querySelector("button[type=submit]");
                 button.disabled = true;
                 try {
@@ -112,6 +112,10 @@
                         Object.fromEntries(new FormData(form).entries())
                     );
                     window.Dom.alertBox(alertEl, result.message, "success");
+                    if (!form.dataset.redirect) {
+                        button.disabled = false;
+                        return;
+                    }
                     const isAdmin = Boolean(result?.data?.csrf_token && result?.data?.user?.role === "admin");
                     window.location.assign(isAdmin ? "/admin" : form.dataset.redirect);
                 } catch (error) {
@@ -130,7 +134,21 @@
         });
     }
 
+    /* E-postadaki bağlantı: /reset-password#token=... */
+    function initLinkToken() {
+        const input = document.querySelector("[data-token-from-link]");
+        if (!input) return;
+        input.value = new URLSearchParams(window.location.hash.slice(1)).get("token") || "";
+        if (input.value) return;
+        input.form.querySelector("button[type=submit]").disabled = true;
+        window.Dom.alertBox(
+            document.querySelector("[data-form-feedback]"),
+            "Bağlantı eksik. E-postadaki bağlantının tamamını açın veya yeni bir bağlantı isteyin."
+        );
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
+        initLinkToken();
         initPasswordToggles();
         initForms();
     });

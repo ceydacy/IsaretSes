@@ -5,7 +5,7 @@ import pytest
 
 PAGES = [
     "/", "/recognition", "/dictionary", "/education", "/quiz", "/events",
-    "/login", "/register", "/feedback",
+    "/login", "/register", "/feedback", "/forgot-password", "/reset-password",
 ]
 
 
