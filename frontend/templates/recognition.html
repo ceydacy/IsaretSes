@@ -80,6 +80,29 @@
                         <div>Yakalanan kare: <strong id="frameCount">0</strong></div>
                     </div>
                 </div>
+
+                <!-- Cümle / Konuşma Çubuğu -->
+                <section class="is-card p-3 p-md-4 mt-4" aria-labelledby="sentenceHeading">
+                    <h2 class="h5 fw-bold mb-1" id="sentenceHeading" style="color: var(--is-navy);">Cümle Çubuğu</h2>
+                    <p class="small text-secondary mb-3">Tanınan kelimeler sırayla eklenir; ek veya dilbilgisi düzeltmesi yapılmaz. Cümle kaydedilmez.</p>
+                    <p id="sentenceText" class="fs-4 fw-semibold text-break rounded-3 p-3 mb-3 text-secondary" tabindex="-1"
+                        style="background-color: var(--is-bg);">Henüz kelime yok.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" id="speakSentenceBtn" class="btn btn-accent" disabled>
+                            <i class="bi bi-volume-up-fill me-1" aria-hidden="true"></i>Cümleyi Seslendir
+                        </button>
+                        <button type="button" id="copySentenceBtn" class="btn btn-outline-primary" disabled>
+                            <i class="bi bi-clipboard me-1" aria-hidden="true"></i>Kopyala
+                        </button>
+                        <button type="button" id="undoWordBtn" class="btn btn-outline-secondary" disabled>
+                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Son Kelimeyi Sil
+                        </button>
+                        <button type="button" id="clearSentenceBtn" class="btn btn-outline-danger" disabled>
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>Cümleyi Temizle
+                        </button>
+                    </div>
+                    <div id="sentenceStatus" class="small text-secondary mt-2" role="status"></div>
+                </section>
             </div>
 
             <!-- Sağ Kolon: Tahmin Çıktısı ve Seslendirme -->
@@ -142,5 +165,6 @@
 <script src="{{ url_for('static', filename='js/camera.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/speech.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/landmarks.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/sentence.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/recognition.js') }}" defer></script>
 {% endblock %}

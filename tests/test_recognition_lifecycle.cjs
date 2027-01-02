@@ -10,7 +10,7 @@ const context2d = {
     drawImage() {}, clearRect() {}, beginPath() {}, arc() {}, fill() {}
 };
 function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = false, startFails = false, modelData = {ready: true}, search = "", modelLabel = ""} = {}) {
-    const els = new Map(), queue = new Map(), detectors = [], posts = [];
+    const els = new Map(), queue = new Map(), detectors = [], posts = [], sentence = [];
     let clock = 0, frameTime = 0;
     let active = false, next = 0, stops = 0, attempts = 0;
     function element() {
@@ -43,6 +43,7 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
     const window = {
         Dom: {show() {}, alertBox(el, msg) {el.textContent = msg;}},
         LandmarkService, Holistic, location: {search},
+        SentenceBar: {add(word) {sentence.push(word);}},
         CameraService: {
             async start() {
                 attempts++;
@@ -81,7 +82,7 @@ function setup({result = () => ({}), answer = {}, hangSend = false, hangClose = 
         frameTime += 33;
         return fn(frameTime);
     }
-    return {$, click, frame, detectors, posts, wait(ms) {clock += ms;}, get active() {return active;}, get stops() {return stops;}};
+    return {$, click, frame, detectors, posts, sentence, wait(ms) {clock += ms;}, get active() {return active;}, get stops() {return stops;}};
 }
 
 test("preview defaults to mirrored and flipping affects both visible layers only", async () => {
@@ -185,6 +186,7 @@ test("only frames with a hand are sent, and lowering the hand finishes the sign"
     assert.equal(a.posts[0].keypoints[0][0][0], 0.23);
     assert.equal(a.posts[0].keypoints[0][0][1], 0.375); // 480/640 aspect correction
     assert.match(a.$("uncertainGestureAlert").textContent, /güven %40, gereken %65/);
+    assert.deepEqual(a.sentence, []); // uncertain results never enter the sentence
     await a.click("stopCameraBtn");
 });
 
@@ -214,6 +216,7 @@ test("practice mode accepts the model label of the dictionary word", async () =>
         await run(30);
         await new Promise(resolve => setImmediate(resolve));
         assert.equal(a.$("predictedWord").textContent, predicted);
+        assert.deepEqual(a.sentence, [predicted]);
         const message = a.$("practiceSuccessBanner").textContent;
         await a.click("stopCameraBtn");
         return message;
