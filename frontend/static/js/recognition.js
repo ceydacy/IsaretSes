@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
             video.classList.toggle("is-preview-flipped", flipPreview.checked);
             canvas.classList.toggle("is-preview-flipped", flipPreview.checked);
         };
-        flipPreview.checked = false;
+        flipPreview.checked = true;
         flipPreview.addEventListener("change", syncPreview);
         syncPreview();
     }
